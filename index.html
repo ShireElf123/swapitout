@@ -1178,6 +1178,114 @@ aside button.on span{background:var(--r);color:#fff}
   .hd{gap:10px;padding:10px 0}
   .srch .btn{padding:0 12px;font-size:10.5px}
 }
+
+/* =========================================================
+   COMPACT MOBILE HEADER — hide on scroll down, reveal on scroll up
+   ---------------------------------------------------------
+   Research consensus (NN/g, and every 2025-2026 sticky-header guide):
+   a persistent mobile header must sit under 56px, roughly 8% of the
+   viewport. Ours measured ~251px on a 360px phone — the info strip, a
+   full-width search, three icon rows, the category nav and a ticker all
+   stacked and all pinned. That is 39-44% of the screen gone before any
+   content, which is exactly what the phone screenshots showed.
+
+   New behaviour, phone only:
+     * resting state    : logo, search icon, wishlist, cart, menu — 56px
+     * on scroll down   : slides away entirely (content gets the screen)
+     * on scroll up     : slides back so navigation is one flick away
+     * the ticker, info strip and category row scroll away normally
+   Desktop keeps its full header, which is the correct trade-off there.
+   ========================================================= */
+@media(max-width:900px){
+  header{position:sticky;top:0;z-index:60;
+    transform:translateY(0);
+    transition:transform .26s cubic-bezier(.16,1,.3,1),box-shadow .26s}
+  header.hide{transform:translateY(-100%)}
+  header.lift{box-shadow:0 1px 0 var(--line),0 10px 26px -18px rgba(12,14,19,.55)}
+  /* everything that is not essential stops being pinned */
+  .top{display:none}
+  .ticker{display:none}
+  .hd{padding:0;gap:0;min-height:56px;align-items:center}
+  .logo{font-size:19px;-webkit-text-stroke:3.5px var(--y);gap:6px;flex:0 0 auto}
+  .logo svg{width:26px;height:26px}
+  /* the big search bar collapses to a 44px icon that expands a sheet */
+  .srch-wrap{display:none}
+  .hd .logo{order:1}
+  .ic{order:3;margin-left:0;gap:0;flex:0 0 auto}
+  .ic a{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;
+    position:relative;transition:background .2s}
+  .ic a:active{background:var(--plate)}
+  .ic a .t{display:none}
+  .ic a.hide-sm{display:none}
+  .ic svg{width:21px;height:21px}
+  .ic b{position:absolute;top:5px;right:3px;transform:none}
+  /* category bar sits in normal flow on a phone: it scrolls away */
+  .catbar .w{padding:0 var(--gutter)}
+  nav .w{gap:0}
+  nav a,nav button{padding:11px 0;font-size:12.5px}
+  /* search trigger, pushed right next to the icons */
+  .sqbtn{order:2;margin-left:auto;flex:0 0 auto;width:44px;height:44px;
+    display:grid;place-items:center;border-radius:50%;color:var(--ink);
+    background:none;border:0;cursor:pointer;transition:background .2s}
+  .sqbtn:active{background:var(--plate)}
+  .sqbtn svg{width:21px;height:21px}
+  .ic{margin-left:auto}
+  /* slide-down search sheet */
+  .ssheet{position:absolute;left:0;right:0;top:100%;background:#fff;
+    border-bottom:1px solid var(--line-2);box-shadow:var(--sh-md);
+    padding:12px var(--gutter);display:none;z-index:5}
+  .ssheet.on{display:block}
+  .ssheet .srch{display:flex;max-width:none}
+  /* mobile menu trigger */
+  .mbtn{order:4;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink)}
+  .mbtn svg{width:22px;height:22px}
+  /* scroll margin so anchor jumps clear the compact bar */
+  html{scroll-padding-top:64px}
+}
+@media(min-width:901px){
+  .sqbtn,.mbtn,.ssheet{display:none}
+}
+
+/* =========================================================
+   HOME HERO — fuller bleed, more elegant
+   ---------------------------------------------------------
+   The hero was a rounded card inset in the page gutter, which reads as a
+   boxed banner rather than an agency masthead. It now runs the full width
+   of the window with only a small inset on desktop and none on a phone,
+   and the copy sits on a proper editorial baseline.
+   ========================================================= */
+.hero{grid-template-columns:minmax(0,1fr) 300px;gap:10px;
+  padding:10px max(var(--gutter),10px) 0;max-width:none}
+.sl{border-radius:var(--r-sm);min-height:min(74vh,600px);
+  box-shadow:0 1px 2px rgba(12,14,19,.05),0 30px 60px -30px rgba(12,14,19,.45)}
+.s .in{padding:0 0 0 clamp(28px,4vw,68px);max-width:590px}
+.s h1{letter-spacing:-2.4px;margin-bottom:18px}
+.s .eyebrow,.s small[class]{margin-bottom:18px}
+.s p{max-width:430px;margin-bottom:28px}
+/* the caption chip under the hero dots */
+.hero .cap{display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:12px 4px 0;font-size:11.5px;color:var(--mut);letter-spacing:.02em}
+.hero .cap b{color:var(--ink);font-weight:700}
+
+/* side promo cards: taller, quieter, more type hierarchy */
+.side{gap:10px}
+.sc{padding:20px 20px 18px;border-radius:var(--r-sm);
+  box-shadow:0 1px 2px rgba(12,14,19,.05),0 16px 34px -22px rgba(12,14,19,.5);
+  transition:transform .4s var(--ease-out),box-shadow .4s var(--ease-out)}
+.sc:hover{transform:translateY(-3px);
+  box-shadow:0 2px 4px rgba(12,14,19,.06),0 24px 44px -22px rgba(12,14,19,.55)}
+.sc h3{font-size:17.5px;letter-spacing:-.5px}
+.sc i{font-size:10px;letter-spacing:1px}
+.sc .sub{font-size:11px}
+
+@media(max-width:1100px){
+  .hero{grid-template-columns:minmax(0,1fr);padding:0}
+  .side{display:none}
+}
+@media(max-width:900px){
+  .hero{padding:0}
+  .sl{border-radius:0;min-height:0}
+}
 </style>
 </head>
 <body>
@@ -1226,12 +1334,29 @@ aside button.on span{background:var(--r);color:#fff}
       </form>
       <div class="sg" id="sg" role="listbox" aria-label="Search suggestions"></div>
     </div>
+    <button type="button" class="sqbtn" id="sqBtn" aria-label="Search" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    </button>
     <div class="ic">
       <a href="#wishlist" title="Wishlist"><svg><use href="#s-heart"/></svg><span class="t">Wishlist</span><b id="wn" class="hide">0</b></a>
       <a href="#cart" id="cartBtn" title="Cart"><svg><use href="#s-cart"/></svg><span class="t">Cart</span><b id="cn">0</b></a>
-      <a href="#contact" title="Account"><svg><use href="#s-user"/></svg></a>
+      <a href="#contact" class="hide-sm" title="Account"><svg><use href="#s-user"/></svg></a>
     </div>
+    <button type="button" class="mbtn" id="mBtn" aria-label="Menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
   </div>
+  <div class="ssheet" id="ssheet">
+    <form class="srch" id="sformM" role="search" autocomplete="off">
+      <span>All</span>
+      <input id="qM" type="search" placeholder="Search phones, laptops, consoles…" aria-label="Search products" autocomplete="off">
+      <button type="submit">SEARCH</button>
+    </form>
+  </div>
+</header>
+
+<!-- category bar: scrolls away with the page so the phone keeps its screen -->
+<div class="catbar" id="catbar">
   <nav><div class="w">
     <a href="#home" data-page="home">Home</a>
     <div class="mega" id="mega">
@@ -1250,7 +1375,7 @@ aside button.on span{background:var(--r);color:#fff}
     <a class="rt" href="#cart" data-page="cart">Cart · R<span id="ctN">0</span></a>
   </div></nav>
   <div class="ticker"><div id="ticker"></div></div>
-</header>
+</div>
 
 <main id="app"></main>
 
@@ -2757,6 +2882,83 @@ window.addEventListener("scroll", function(){
 document.getElementById("btt").onclick=function(){ try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(e){} };
 
 /* =========================================================
+   COMPACT MOBILE HEADER
+   ---------------------------------------------------------
+   Hide on scroll down, reveal on scroll up, using transform only so the
+   browser never re-lays-out during the scroll. Reading gets the full
+   screen; scrolling up — the gesture people use when they want to go
+   somewhere — brings navigation straight back.
+   ========================================================= */
+function initHeaderScroll(){
+  var hdr=document.querySelector("header");
+  if(!hdr) return;
+  var last=0, ticking=false, THRESH=6;
+
+  function update(){
+    var y=window.pageYOffset||document.documentElement.scrollTop;
+    var dy=y-last;
+    if(Math.abs(dy)<THRESH){ ticking=false; return; }
+    if(y<80){                       /* at the top: always show */
+      hdr.classList.remove("hide"); hdr.classList.remove("lift");
+    } else if(dy>0){                /* scrolling down: get out of the way */
+      hdr.classList.add("hide");
+      closeSheet();
+    } else {                        /* scrolling up: come back */
+      hdr.classList.remove("hide"); hdr.classList.add("lift");
+    }
+    last=y;
+    ticking=false;
+  }
+  window.addEventListener("scroll", function(){
+    if(ticking) return;
+    ticking=true;
+    requestAnimationFrame(update);
+  }, {passive:true});
+}
+
+/* search sheet + menu */
+function closeSheet(){
+  var sh=document.getElementById("ssheet"), b=document.getElementById("sqBtn");
+  if(sh) sh.classList.remove("on");
+  if(b) b.setAttribute("aria-expanded","false");
+}
+function initMobileChrome(){
+  var sq=document.getElementById("sqBtn"), sh=document.getElementById("ssheet");
+  var qM=document.getElementById("qM");
+  if(sq&&sh){
+    sq.onclick=function(e){
+      e.preventDefault();
+      var open=sh.classList.toggle("on");
+      sq.setAttribute("aria-expanded", open?"true":"false");
+      if(open&&qM) setTimeout(function(){ qM.focus(); }, 60);
+    };
+  }
+  var formM=document.getElementById("sformM");
+  if(formM){
+    formM.onsubmit=function(e){
+      e.preventDefault();
+      var v=(qM?qM.value:"").trim();
+      closeSheet();
+      SHOP.q=v; SHOP.cond=""; SHOP.max=null;
+      go("shop/all");
+    };
+  }
+  var mb=document.getElementById("mBtn");
+  if(mb){
+    mb.onclick=function(){
+      /* jump to the category nav, which is the menu on a phone */
+      var nav=document.querySelector("nav");
+      if(nav){
+        nav.scrollIntoView({behavior:"smooth", block:"start"});
+        var first=nav.querySelector("a,button");
+        if(first) first.focus({preventScroll:true});
+      }
+    };
+  }
+  document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeSheet(); });
+}
+
+/* =========================================================
    BOOT
    ========================================================= */
 if(!location.hash) location.hash="#home";
@@ -2766,6 +2968,8 @@ initTicker();
 initSuggest();
 initMega();
 initRails();
+initHeaderScroll();
+initMobileChrome();
 renderCmp();
 syncBadges();
 render();
