@@ -2,10 +2,11 @@
   "name": "swapitout",
   "version": "1.0.0",
   "private": true,
-  "description": "SWAPITOUT — buy, sell and swap pre-owned tech in Edenvale, South Africa.",
+  "description": "SWAPITOUT \u2014 buy, sell and swap pre-owned tech in Edenvale, South Africa.",
   "scripts": {
     "build": "node tools/build.js",
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "verify": "node tools/verify-images.js"
   }
 }

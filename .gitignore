@@ -2,4 +2,8 @@ node_modules/
 .DS_Store
 .vercel
 *.log
-images/*.jpg
+# The generated ad banners are .jpg. They MUST be committed: Vercel builds from
+# a clean clone, so an ignored jpg means tools/build.js finds nothing to inline
+# and silently strips the ad photographs out of the page.
+# Keep only the tool scratch directory out of git.
+tools/__pycache__/
