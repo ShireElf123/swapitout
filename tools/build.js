@@ -19,7 +19,10 @@ const indexFile = path.join(root, 'index.html');
 const imgDir = path.join(root, 'images');
 
 // Longest side to keep the payload reasonable while staying sharp on retina.
+/* product plates stay sharp at 900; the ad banners are wide, so they get
+   their own ceiling and are never upscaled. */
 const MAX_SIDE = 900;
+const MAX_SIDE_AD = 1400;
 const QUALITY = 80;
 
 let html = fs.readFileSync(indexFile, 'utf8');
@@ -31,10 +34,10 @@ if (!html.includes('/*IMG-START*/')) {
 
 const files = fs
   .readdirSync(imgDir)
-  .filter((f) => /^(p\d+|hero\d+)\.(jpe?g|png|webp)$/i.test(f))
+  .filter((f) => /^(p\d+|hero\d+|ad\d+)\.(jpe?g|png|webp)$/i.test(f))
   .sort((a, b) => {
     const num = (f) => parseInt(f.replace(/^\D+/, ''), 10);
-    const grp = (f) => (f.startsWith('hero') ? 1 : 0);
+    const grp = (f) => (f.startsWith('p') ? 0 : 1);
     return grp(a) - grp(b) || num(a) - num(b);
   });
 
