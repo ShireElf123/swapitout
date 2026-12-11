@@ -1,0 +1,65 @@
+#!/usr/bin/env node
+/**
+ * Inlines every image in ./images into index.html as a base64 data URI.
+ *
+ * Why: the site is a single static page. When the images are separate files,
+ * one wrong path, a 404 on a subpath, or a hosting/protection layer that
+ * blocks sub-resource requests leaves a page full of broken images. With the
+ * bytes embedded there are zero image requests, so images cannot fail.
+ *
+ * Usage:  node tools/build.js
+ * Source: index.html (edit this)  ->  writes index.html in place
+ * The generated block lives between /*IMG-START*\/ and /*IMG-END*\// markers.
+ */
+const fs = require('fs');
+const path = require('path');
+
+const root = path.resolve(__dirname, '..');
+const indexFile = path.join(root, 'index.html');
+const imgDir = path.join(root, 'images');
+
+// Longest side to keep the payload reasonable while staying sharp on retina.
+const MAX_SIDE = 900;
+const QUALITY = 80;
+
+let html = fs.readFileSync(indexFile, 'utf8');
+
+if (!html.includes('/*IMG-START*/')) {
+  console.error('index.html is missing the /*IMG-START*/ marker block.');
+  process.exit(1);
+}
+
+const files = fs
+  .readdirSync(imgDir)
+  .filter((f) => /^p\d+\.(jpe?g|png|webp)$/i.test(f))
+  .sort((a, b) => parseInt(a.slice(1), 10) - parseInt(b.slice(1), 10));
+
+if (!files.length) {
+  console.error('No product images found in ./images');
+  process.exit(1);
+}
+
+const map = {};
+let bytes = 0;
+
+for (const file of files) {
+  const key = file.replace(/^p/, 'p').replace(/\.(jpe?g|png|webp)$/i, '');
+  const mime = /\.png$/i.test(file) ? 'image/png' : /\.webp$/i.test(file) ? 'image/webp' : 'image/jpeg';
+  const buf = fs.readFileSync(path.join(imgDir, file));
+  const b64 = buf.toString('base64');
+  map[key] = `data:${mime};base64,${b64}`;
+  bytes += b64.length;
+}
+
+const block =
+  '/*IMG-START*/var IMG=' + JSON.stringify(map) + ';/*IMG-END*/';
+
+html = html.replace(/\/\*IMG-START\*\/[\s\S]*?\/\*IMG-END\*\//, () => block);
+
+fs.writeFileSync(indexFile, html);
+
+const kb = (n) => (n / 1024).toFixed(0) + ' KB';
+console.log(
+  `Inlined ${files.length} images (${kb(bytes)} of base64) into index.html ` +
+    `-> ${kb(Buffer.byteLength(html))} total`
+);
