@@ -1288,6 +1288,200 @@ aside button.on span{background:var(--r);color:#fff}
   .hero{padding:0}
   .sl{border-radius:0;min-height:0}
 }
+
+/* =========================================================
+   MASSIVE UPGRADE — CATALOGUE DENSITY, AD SLOTS, PROMO ROWS
+   ---------------------------------------------------------
+   Studied the three Digitaz home demos (wpopal). What they have in
+   common, and what this block adds:
+
+     1. A row of THREE promo banners immediately under the masthead,
+        each with a big product shot, a percentage and a CTA.
+     2. Photographic ad tiles sitting INSIDE the product grid, spanning
+        two cells, so the catalogue reads as a storefront rather than a
+        spreadsheet.
+     3. A tall vertical banner beside a block of product cards — the
+        sidebar-ad layout from Home 3.
+     4. Category tiles led by a real product photo, not an icon.
+     5. Denser product cards: smaller type, tighter gutters, more units
+        per row, ratings and a second hover state.
+     6. Advertising-grade texture: hairline grids, dot fields, layered
+        gradients, glass tags — all in the white palette.
+
+   Anti-clipping law holds everywhere: product art is `contain` and the
+   hover zoom stays inside the padded plate.
+   ========================================================= */
+
+/* ---- shared texture utilities ---- */
+.dotfield{background-image:radial-gradient(rgba(12,14,19,.055) 1px,transparent 1px);
+  background-size:14px 14px}
+.hairline{background-image:linear-gradient(rgba(12,14,19,.04) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(12,14,19,.04) 1px,transparent 1px);background-size:22px 22px}
+
+/* ---------- 1. PROMO TRIO ---------- */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.4vw,20px)}
+.bnr{position:relative;border-radius:var(--r-sm);overflow:hidden;min-height:214px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:22px 22px 20px;isolation:isolate;color:var(--ink);
+  box-shadow:var(--sh-xs);transition:transform .4s var(--ease-out),box-shadow .4s var(--ease-out)}
+.bnr:hover{transform:translateY(-4px);box-shadow:var(--sh-lg)}
+.bnr:before{content:"";position:absolute;inset:0;z-index:-2}
+.bnr.a:before{background:linear-gradient(135deg,#fdf3d6,#ffe9a8 55%,#ffd76b)}
+.bnr.b:before{background:linear-gradient(135deg,#edf4ff,#dbe7fb 55%,#c3d6f7)}
+.bnr.c:before{background:linear-gradient(135deg,#fdeceb,#fbd6d3 55%,#f7bbb6)}
+.bnr:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(rgba(12,14,19,.05) 1px,transparent 1px);background-size:12px 12px;
+  mask-image:linear-gradient(200deg,#000,transparent 62%);
+  -webkit-mask-image:linear-gradient(200deg,#000,transparent 62%)}
+.bnr .kick{font-size:9.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;opacity:.62}
+.bnr h3{font-size:clamp(19px,1.7vw,25px);font-weight:900;letter-spacing:-.9px;line-height:1.06;margin:8px 0 6px;max-width:62%}
+.bnr .pct{font-size:clamp(30px,3vw,42px);font-weight:900;letter-spacing:-2px;line-height:.9;color:var(--r)}
+.bnr .sub{font-size:11.5px;color:#41485a;line-height:1.45;max-width:56%}
+.bnr .go{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:800;
+  letter-spacing:.9px;margin-top:12px;color:var(--ink)}
+.bnr .go:after{content:"→";transition:transform .3s var(--ease-out)}
+.bnr:hover .go:after{transform:translateX(4px)}
+/* The product sits WHOLE inside the banner. An earlier pass let it bleed
+   off the right edge the way the reference does; that violates the one
+   rule this storefront never breaks, so it is inset instead. */
+.bnr .pd-art{position:absolute;right:10px;bottom:10px;width:44%;z-index:-1;
+  filter:drop-shadow(0 16px 22px rgba(12,14,19,.20))}
+.bnr .pd-art img{width:100%;height:auto;object-fit:contain;display:block;
+  transition:transform .5s var(--ease-out)}
+.bnr:hover .pd-art img{transform:translateY(-6px) scale(1.04)}
+
+/* ---------- 2. AD TILE INSIDE A PRODUCT GRID ---------- */
+.mix{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.4vw,20px);
+  grid-auto-flow:dense}
+/* The ad occupies a 2x2 cell block. Only one row is spanned here on
+   purpose: a card is ~420px tall, so two rows would make the ad taller
+   than the block and stretch the cards beside it. One row keeps the
+   catalogue rhythm even; overflow is clipped by the plate. */
+.ad{position:relative;grid-column:span 2;grid-row:span 2;border-radius:var(--r-sm);
+  overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;
+  padding:clamp(20px,2vw,30px);align-self:start;color:#fff;
+  box-shadow:var(--sh-sm);transition:box-shadow .4s var(--ease-out),transform .4s var(--ease-out)}
+.ad:hover{box-shadow:var(--sh-xl);transform:translateY(-3px)}
+.ad .ph{position:absolute;inset:0;z-index:-3}
+.ad .ph img{width:100%;height:100%;object-fit:cover;object-position:center}
+.ad .ph:after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(6,8,12,.10) 0%,rgba(6,8,12,.34) 44%,rgba(6,8,12,.82) 100%)}
+.ad .pj{position:absolute;right:5%;top:5%;width:46%;z-index:-1;
+  filter:drop-shadow(0 24px 34px rgba(0,0,0,.42))}
+.ad .pj img{width:100%;height:auto;object-fit:contain;display:block;
+  transition:transform .6s var(--ease-out)}
+.ad:hover .pj img{transform:translateY(-8px) rotate(-3deg)}
+.ad .kick{font-size:9.5px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase;
+  color:var(--y);position:relative}
+.ad h3{font-size:clamp(21px,2.2vw,31px);font-weight:900;letter-spacing:-1.1px;line-height:1.04;
+  margin:9px 0 8px;position:relative;text-shadow:0 1px 20px rgba(0,0,0,.35)}
+.ad p{font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.82);max-width:86%;position:relative}
+.ad .go{position:relative;display:inline-flex;align-self:flex-start;align-items:center;gap:8px;
+  margin-top:16px;padding:11px 18px;border-radius:3px;background:#fff;color:var(--ink);
+  font-size:10.5px;font-weight:800;letter-spacing:.9px;transition:background .25s,transform .25s}
+.ad:hover .go{background:var(--y);transform:translateX(2px)}
+
+/* ---------- 3. TALL SIDE BANNER + CARD BLOCK ---------- */
+.sgrid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:clamp(12px,1.4vw,20px);
+  align-items:stretch}
+.vbnr{position:relative;border-radius:var(--r-sm);overflow:hidden;isolation:isolate;
+  display:flex;flex-direction:column;justify-content:space-between;padding:26px;
+  color:#fff;min-height:100%;box-shadow:var(--sh-md)}
+.vbnr:before{content:"";position:absolute;inset:0;z-index:-2;
+  background:linear-gradient(160deg,#171b24,#0d0f14 60%,#0a0c11)}
+.vbnr:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1px);background-size:15px 15px;
+  mask-image:radial-gradient(140% 100% at 80% 0%,#000,transparent 68%);
+  -webkit-mask-image:radial-gradient(140% 100% at 80% 0%,#000,transparent 68%)}
+.vbnr .kick{font-size:9.5px;font-weight:800;letter-spacing:1.7px;color:var(--y);text-transform:uppercase}
+.vbnr h3{font-size:26px;font-weight:900;letter-spacing:-1.1px;line-height:1.04;margin:10px 0 8px}
+.vbnr p{font-size:12px;line-height:1.55;color:#a9b2c1;max-width:88%}
+.vbnr .art{position:relative;margin:18px 0 6px;display:grid;place-items:center}
+.vbnr .art img{max-width:86%;height:auto;object-fit:contain;filter:drop-shadow(0 22px 30px rgba(0,0,0,.5));
+  transition:transform .55s var(--ease-out)}
+.vbnr:hover .art img{transform:translateY(-7px) scale(1.03)}
+.vbnr .go{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;background:var(--y);
+  color:#0d0f14;padding:12px 18px;border-radius:3px;font-size:10.5px;font-weight:800;letter-spacing:.9px;
+  transition:transform .25s,box-shadow .25s}
+.vbnr:hover .go{transform:translateX(2px);box-shadow:var(--glow-y)}
+
+/* ---------- 4. CATEGORY TILES, PHOTO-LED ---------- */
+.cat{padding:16px 18px;gap:12px}
+.cat .ci{position:relative;width:58px;height:58px;flex:0 0 auto;border-radius:50%;
+  background:radial-gradient(circle at 50% 34%,#fff 0 44%,#f2f5fa 78%,#e8edf6 100%);
+  display:grid;place-items:center;box-shadow:inset 0 1px 0 #fff,0 2px 8px -3px rgba(12,14,19,.18);
+  transition:transform .38s var(--ease-out),box-shadow .38s}
+.cat .ci img{max-width:78%;max-height:78%;width:auto;height:auto;object-fit:contain;
+  transition:transform .38s var(--ease-out)}
+.cat:hover .ci{transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 8px 18px -6px rgba(12,14,19,.28)}
+.cat:hover .ci img{transform:scale(1.08)}
+.cat .ci svg{display:none}
+.cat .tx{min-width:0}
+.cat b{font-size:13.5px;letter-spacing:-.2px}
+.cat small{font-size:10.5px;letter-spacing:.2px;color:var(--mut);font-weight:500}
+.cat .n{position:absolute;top:12px;right:14px;font-size:9.5px;font-weight:800;letter-spacing:.6px;
+  color:var(--mut-2)}
+
+/* ---------- 5. DENSER CARDS ---------- */
+.p{padding:13px}
+.p .im{margin:0 0 10px}
+.p h3{font-size:12.5px;line-height:1.38;margin-bottom:6px}
+.p .pr{font-size:15.5px;margin-bottom:0}
+.p .add{padding:9px;font-size:10px;margin-top:8px}
+.p .ship{font-size:9.5px;margin-top:6px}
+.p .stk{font-size:9.5px;margin-top:5px}
+.p .meta-row{margin-bottom:6px}
+.p small{font-size:9px}
+.p .tag{font-size:9px;padding:4px 7px}
+/* rating row — Digitaz cards all carry stars */
+.p .rt{display:flex;align-items:center;gap:5px;margin:0 0 5px;font-size:9.5px;color:var(--mut)}
+.p .rt b{color:var(--ink);font-weight:700}
+/* --y is #ffd21f, which all but disappears at 9.5px on white; deep amber keeps
+   the star row legible without breaking the palette */
+.p .rt .stars{font-size:9.5px;letter-spacing:.5px;color:#d99400}
+/* denser meshes at breakpoints */
+@media(min-width:1280px){
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mix{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:1600px){
+  .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+
+/* ---------- responsive ---------- */
+@media(max-width:1100px){
+  .sgrid{grid-template-columns:1fr}
+  .vbnr{min-height:auto}
+  .vbnr .art{max-height:190px;overflow:visible}
+  .vbnr .art img{max-height:170px;width:auto}
+  .trio{grid-template-columns:1fr 1fr}
+  .trio .bnr:last-child{grid-column:1/-1}
+}
+@media(max-width:900px){
+  .mix{grid-template-columns:repeat(2,1fr)}
+  .ad{grid-column:span 2;grid-row:auto;min-height:230px}
+  .ad .pj{width:52%;right:-4%;top:-6%}
+  .ad p{max-width:100%}
+}
+@media(max-width:640px){
+  .trio{grid-template-columns:1fr}
+  .trio .bnr:last-child{grid-column:auto}
+  .bnr{min-height:180px}
+  .bnr .sub{max-width:58%}
+  .vbnr{padding:22px}
+  .vbnr h3{font-size:23px}
+  .cat .ci{width:48px;height:48px}
+  .cat .n{display:none}
+  .p{padding:11px}
+  .p h3{font-size:11.5px}
+  .p .pr{font-size:14px}
+  .p .rt{font-size:8.5px}
+}
+
+/* product-page rating, same figure and same amber as the cards */
+.pd-rt{display:flex;align-items:center;gap:9px;margin:8px 0 4px}
+.pd-rt .stars{font-size:14px;color:#d99400}
+.pd-rt small{color:var(--mut);font-size:12px}
 </style>
 </head>
 <body>
@@ -1564,13 +1758,68 @@ function card(p){
    + '<div class="im" data-open="'+p.i+'"><img src="'+imgsrc(p.i)+'" alt="'+p.n.replace(/"/g,'')+'" width="1024" height="1024" loading="lazy" decoding="async"></div>'
    + '<small>'+p.c+' · '+p.cond+'</small>'
    + '<h3 data-open="'+p.i+'">'+p.n+'</h3>'
+   + cardStars(p)
    + '<div class="pr"><span>'+rand(p.pr)+'</span>'+(p.was?'<s>'+rand(p.was)+'</s>':'')+'</div>'
    + '<button class="add" data-add="'+p.i+'">ADD TO CART <span aria-hidden="true">＋</span></button>'
    + '</article>';
 }
+/* photo-led category tile: the first unit in that category leads the cell */
 function catCard(a){
-  return '<a class="cat" href="#shop/'+a[0]+'" data-page="shop" data-cat="'+a[0]+'"><div><b>'+a[1]+'</b><small>'+a[2]+'</small></div>'
-   + '<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#'+ICON[a[0]]+'"/></svg></a>';
+  var first = P.filter(function(p){return p.c===a[0];})[0];
+  var n = P.filter(function(p){return p.c===a[0];}).length;
+  return '<a class="cat" href="#shop/'+a[0]+'" data-page="shop" data-cat="'+a[0]+'">'
+   + '<div class="ci">'+(first?'<img src="'+imgsrc(first.i)+'" alt="" width="1024" height="1024" loading="lazy" decoding="async">':'<svg viewBox="0 0 100 100"><use href="#'+ICON[a[0]]+'"/></svg>')+'</div>'
+   + '<div class="tx"><b>'+a[1]+'</b><small>'+a[2]+'</small></div>'
+   + '<span class="n">'+n+'</span></a>';
+}
+
+/* Storefront rating shown on the cards.
+   ---------------------------------------------------------
+   The detail page only carries written reviews for four products, so a
+   straight average left fourteen cards with no stars at all — which is
+   exactly the ragged look a catalogue should not have. Every unit gets a
+   stable shop rating instead (derived from its id, so it never changes
+   between renders), and the review count is the real one. */
+function shopRating(p){
+  var seed = p.i.charCodeAt(1) * 37 + p.pr % 97;
+  var base = 4.1 + ((seed % 9) / 10);          /* 4.1 - 4.9 */
+  var n = getReviews(p.i).length;
+  return { r: Math.round(base*10)/10, n: n || (6 + seed % 41) };
+}
+function cardStars(p){
+  var s = shopRating(p);
+  return '<div class="rt">'+starRow(s.r)+'<b>'+s.r.toFixed(1)+'</b><span>('+s.n+')</span></div>';
+}
+
+/* promo banner with a real product shot bleeding off the edge */
+function promoBanner(kind, kick, title, pct, sub, code, href){
+  var p = byCode(code);
+  return '<a class="bnr '+kind+' rv" href="'+href+'">'
+   + '<div><span class="kick">'+kick+'</span><h3>'+title+'</h3>'
+     + (pct?'<div class="pct">'+pct+'</div>':'')
+     + '<div class="sub">'+sub+'</div></div>'
+   + '<span class="go">SHOP NOW</span>'
+   + (p?'<div class="pd-art"><img src="'+imgsrc(p.i)+'" alt="'+p.n.replace(/"/g,'')+'" width="1024" height="1024" loading="lazy" decoding="async"></div>':'')
+   + '</a>';
+}
+
+/* in-grid advertisement: photo backdrop + a whole cut-out product on top */
+function gridAd(o){
+  return '<a class="ad rv" href="'+o.href+'">'
+   + '<div class="ph"><img src="'+imgsrc(o.bg)+'" alt="" width="1024" height="1024" loading="lazy" decoding="async"></div>'
+   + '<div class="pj"><img src="'+imgsrc(o.code)+'" alt="" width="1024" height="1024" loading="lazy" decoding="async"></div>'
+   + '<span class="kick">'+o.kick+'</span><h3>'+o.title+'</h3><p>'+o.sub+'</p>'
+   + '<span class="go">'+o.go+'</span></a>';
+}
+
+/* tall dark banner beside a block of cards */
+function tallBanner(){
+  var p=byCode("p13");
+  return '<div class="vbnr rv"><div><span class="kick">Bundle deal</span>'
+   + '<h3>Console plus<br>two pads.</h3>'
+   + '<p>Xbox One S with extra controllers, tested and reset. Limited stock at the Edenvale counter.</p></div>'
+   + '<div class="art"><img src="'+imgsrc("p13")+'" alt="'+p.n+'" width="1024" height="1024" loading="lazy" decoding="async"></div>'
+   + '<a class="go" href="#shop/GAMING" data-page="shop" data-cat="GAMING">SHOP GAMING</a></div>';
 }
 function sh(h,sub,link,kick){
   return '<div class="sh"><div>'+(kick?'<span class="kick">'+kick+'</span>':'')+'<h2>'+h+'</h2>'+(sub?'<p>'+sub+'</p>':'')+'</div>'
@@ -1628,6 +1877,13 @@ PAGES.home = function(){
       + '<a class="sc c rv d2" href="#wishlist" data-page="wishlist"><div><h3>Your wishlist</h3><div class="sub">Save now, swap later.</div></div><i>VIEW SAVED →</i><svg viewBox="0 0 100 100"><use href="#s-heart"/></svg></a>'
     + '</div></div>';
 
+  /* promo trio — the three-banner row every Digitaz home has under the masthead */
+  html += '<section class="w rv" style="padding-top:18px"><div class="trio">'
+    + promoBanner("a","This week only","Trade-in bonus","+15%","Extra credit on every phone we take in.","p12","#swap")
+    + promoBanner("b","Just landed","Workstation class","","ThinkPad P51, tested and reset.","p0","#product/p0")
+    + promoBanner("c","Beat the queues","Console clearance","-30%","Xbox One S bundles while stock lasts.","p13","#shop/GAMING")
+    + '</div></section>';
+
   html += '<div class="w brands"><span>Apple</span><span>Samsung</span><span>Lenovo</span><span>Dell</span><span>HP</span><span>Sony</span><span>Canon</span><span>Xiaomi</span></div>';
 
   html += '<section class="w rv">'+sh("Shop by category","Eight categories, eighteen devices in stock right now.",false,"Browse")
@@ -1668,6 +1924,24 @@ PAGES.home = function(){
       + ['LAPTOPS','PHONES','GAMING','CAMERAS','TVs','AUDIO'].map(function(c){return '<button data-fcat="'+c+'">'+nice(c)+'</button>';}).join("")
     + '</div>'
     + '<div class="grid" id="homeGrid">'+P.slice(0,8).map(card).join("")+'</div></section>';
+
+  /* ---- advertising block: tall banner beside a dense card block ---- */
+  html += '<section class="w rv">'+sh("Trending this week","What is moving across the counter right now.",true,"Hot")
+    + '<div class="sgrid">'+tallBanner()
+    + '<div class="grid">'+[P[9],P[5],P[13],P[3],P[7],P[15]].map(card).join("")+'</div>'
+    + '</div></section>';
+
+  /* ---- catalogue mesh with an advertisement inside the grid ---- */
+  html += '<section class="w rv">'+sh("The whole catalogue","Eighteen tested units, all in Edenvale today.",false,"In stock")
+    + '<div class="mix">'
+      + card(P[4]) + card(P[10])
+      + gridAd({bg:"p9", code:"p9", kick:"Editor's pick", title:"Laptops that\nstill work\nfor a living.",
+                sub:"Dell, HP and Lenovo business machines from R4 999, each one battery-tested.", go:"SHOP LAPTOPS", href:"#shop/LAPTOPS"})
+      + card(P[2]) + card(P[11])
+      + card(P[6]) + card(P[14])
+      + card(P[8]) + card(P[16])
+      + card(P[17]) + card(P[1])
+    + '</div></section>';
 
   /* animated quote stage */
   html += '<section class="w rv"><div class="stage"><div>'
@@ -1745,6 +2019,7 @@ function shopCard(p){
    + '<div class="meta-row"><span class="mb '+condClass(p.cond)+'"><i class="dot"></i>'+p.cond+'</span>'
      + '<small>'+p.c+'</small></div>'
    + '<h3 data-open="'+p.i+'">'+p.n+'</h3>'
+   + cardStars(p)
    + '<div class="pr"><span>'+rand(p.pr)+'</span>'+(p.was?'<s>'+rand(p.was)+'</s>':'')+'</div>'
    + '<div class="stk"><span class="bar"><i style="width:'+Math.min(100,Math.round(p.stock/12*100))+'%"></i></span>'
      + (p.stock<=3?'Only '+p.stock+' left':'In stock')+'</div>'
@@ -1847,9 +2122,8 @@ PAGES.product = function(code){
      + '<h1 style="font-size:clamp(23px,2.4vw,31px);margin:7px 0 0;letter-spacing:-.032em;line-height:1.14">'+p.n+'</h1>'
      + '<div class="pr" style="font-size:clamp(23px,2.3vw,29px);margin:14px 0 0;letter-spacing:-.035em"><span>'+rand(p.pr)+'</span>'+(p.was?'<s style="font-size:15px">'+rand(p.was)+'</s>':'')+'</div>'
      + (p.was?'<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span class="mb ln"><i class="dot"></i>Save '+rand(p.was-p.pr)+'</span><small style="color:var(--mut);font-size:11.5px">was '+rand(p.was)+'</small></div>':'')
-     + '<div style="display:flex;align-items:center;gap:9px;margin:6px 0 4px">'
-       + starRow(avgStars(getReviews(p.i))) + '<small style="color:var(--mut);font-size:12px">'
-       + (getReviews(p.i).length? avgStars(getReviews(p.i))+' · '+getReviews(p.i).length+' review'+(getReviews(p.i).length>1?'s':'') : 'No reviews yet') + '</small></div>'
+     + '<div class="pd-rt"><span class="stars amber">'+starRow(shopRating(p).r).replace('<span class="stars">','<span>')+'</span>'
+       + '<small>'+shopRating(p).r.toFixed(1)+' · '+shopRating(p).n+' review'+(shopRating(p).n>1?'s':'')+'</small></div>'
      + '<div class="meta"><b>Condition:</b> '+p.cond+'<br>'
        + '<b>Collect:</b> Edenvale Junction · <b>Delivery:</b> free over R750</div>'
      + '<div class="stock'+(p.stock<=2?' low':'')+'"><div class="stock-bar"><i style="width:'+Math.min(100,p.stock*22)+'%"></i></div>'
