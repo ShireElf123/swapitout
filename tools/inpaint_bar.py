@@ -37,36 +37,53 @@ def build_mask(src, w, h, y0, y1, out):
                     "-threshold", "34%", out], check=True)
 
 
-def inpaint(src, y0, y1, shift=34, dst=None):
+def inpaint(src, y0, y1, donors=14, dst=None):
+    """Replace rows y0..y1 with rows sampled just above the band.
+
+    A saturation mask was tried first and left faint ghosts: where the bar is
+    dark (muted red or green on black plastic) it falls below any sensible
+    saturation threshold, so parts of the original survived. For a bar sitting
+    on a flat surface the reliable fix is to replace the WHOLE band with rows
+    from directly above it. The product edge there is horizontal, so the
+    substitution is invisible, and no colour can survive.
+    """
     dst = dst or src
     w, h = (int(v) for v in run(["identify", "-format", "%w %h", src]).split())
-    y0 = max(0, y0 - 4)
-    y1 = min(h, y1 + 4)
-
+    y0 = max(1, y0)
+    y1 = min(h, y1)
     band_h = y1 - y0
-    work = f"/tmp/_ip_{os.path.basename(src)}.png"
-    run(["convert", src, work])
+    if band_h <= 0:
+        print("  empty band, nothing to do")
+        return False
 
-    build_mask(src, w, h, y0, y1, "/tmp/_mask.png")
+    # source strip: the `donors` rows immediately above the band
+    src_y = max(0, y0 - donors)
 
-    # donor region: the same rectangle shifted up by `shift` rows
-    run(["convert", work, "-crop", f"{w}x{band_h}+0+{max(0, y0 - shift)}",
-         "+repage", "/tmp/_donor.png"])
-    # feather the mask so the join is invisible
-    run(["convert", "/tmp/_mask.png", "-blur", "0x1.4", "/tmp/_maskf.png"])
+    subprocess.run(["convert", src, "-crop", f"{w}x{src_y}+0+0", "+repage",
+                    "/tmp/_top.png"], check=True)
+    # donor: the single row just above, stretched over the band height,
+    # with a touch of vertical blur so the tiling never shows
+    subprocess.run(["convert", "/tmp/_top.png", "-gravity", "south",
+                    "-crop", f"{w}x{donors}+0+0", "+repage",
+                    "-resize", f"{w}x{band_h}!",
+                    "/tmp/_donor.png"], check=True)
+    subprocess.run(["convert", src, "-crop", f"{w}x{h - y1}+0+{y1}", "+repage",
+                    "/tmp/_bot.png"], check=True)
 
-    run(["convert", "/tmp/_donor.png", "/tmp/_maskf.png",
-         "-compose", "CopyOpacity", "-composite", "/tmp/_patch.png"])
-    # composite the patch onto the full frame at the band's position
-    run(["convert", work, "/tmp/_patch.png", "-geometry", f"+0+{y0}",
-         "-compose", "over", "-composite",
-         "-strip", "-quality", "84", "-define", "webp:method=6", dst])
+    subprocess.run(["convert", "/tmp/_top.png", "/tmp/_donor.png",
+                    "/tmp/_bot.png", "-append",
+                    "-region", f"{w}x10+0+{max(0, src_y - 5)}", "-blur", "0x2",
+                    "+region",
+                    "-region", f"{w}x10+0+{max(0, y1 - 5)}", "-blur", "0x2",
+                    "+region",
+                    "-strip", "-quality", "86",
+                    "-define", "webp:method=6",
+                    "-define", "webp:alpha-quality=100", dst], check=True)
 
-    for f in (work, "/tmp/_mask.png", "/tmp/_maskf.png",
-              "/tmp/_donor.png", "/tmp/_patch.png"):
+    for f in ("/tmp/_top.png", "/tmp/_donor.png", "/tmp/_bot.png"):
         if os.path.exists(f):
             os.remove(f)
-    print(f"  {os.path.basename(src)}: inpainted rows {y0}..{y1} from {shift}px above")
+    print(f"  {os.path.basename(src)}: rows {y0}..{y1} replaced from {donors}px above")
     return True
 
 
