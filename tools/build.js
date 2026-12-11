@@ -31,8 +31,12 @@ if (!html.includes('/*IMG-START*/')) {
 
 const files = fs
   .readdirSync(imgDir)
-  .filter((f) => /^p\d+\.(jpe?g|png|webp)$/i.test(f))
-  .sort((a, b) => parseInt(a.slice(1), 10) - parseInt(b.slice(1), 10));
+  .filter((f) => /^(p\d+|hero\d+)\.(jpe?g|png|webp)$/i.test(f))
+  .sort((a, b) => {
+    const num = (f) => parseInt(f.replace(/^\D+/, ''), 10);
+    const grp = (f) => (f.startsWith('hero') ? 1 : 0);
+    return grp(a) - grp(b) || num(a) - num(b);
+  });
 
 if (!files.length) {
   console.error('No product images found in ./images');
@@ -43,7 +47,7 @@ const map = {};
 let bytes = 0;
 
 for (const file of files) {
-  const key = file.replace(/^p/, 'p').replace(/\.(jpe?g|png|webp)$/i, '');
+  const key = file.replace(/\.(jpe?g|png|webp)$/i, '');
   const mime = /\.png$/i.test(file) ? 'image/png' : /\.webp$/i.test(file) ? 'image/webp' : 'image/jpeg';
   const buf = fs.readFileSync(path.join(imgDir, file));
   const b64 = buf.toString('base64');
