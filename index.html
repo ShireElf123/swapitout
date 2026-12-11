@@ -1229,7 +1229,9 @@ aside button.on span{background:var(--r);color:#fff}
     background:none;border:0;cursor:pointer;transition:background .2s}
   .sqbtn:active{background:var(--plate)}
   .sqbtn svg{width:21px;height:21px}
-  .ic{margin-left:auto}
+  /* only the search trigger takes the free space, so the icon cluster
+     stays glued to the right edge instead of floating mid-bar */
+  .ic{margin-left:0}
   /* slide-down search sheet */
   .ssheet{position:absolute;left:0;right:0;top:100%;background:#fff;
     border-bottom:1px solid var(--line-2);box-shadow:var(--sh-md);
