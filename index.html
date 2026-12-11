@@ -12,10 +12,27 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
 <style>
-:root{--r:#e0242b;--y:#ffd21f;--g:#6fbf3b;--ink:#0d0f14;--mut:#6b7280;--bg:#fff;--soft:#f3f5f9;--line:#e7eaf0;--ease:cubic-bezier(.22,.8,.2,1)}
-/* Light theme is the design. Dark mode is intentionally disabled so the
-   storefront never flips to a dark palette when the OS is set to dark. */
-:root{color-scheme:light}
+:root{
+  /* brand */
+  --r:#d81f2a;--r-deep:#a3121c;--y:#ffd21f;--y-deep:#f0b800;--g:#5fae2f;
+  /* neutrals — cooler and richer than flat grey */
+  --ink:#0c0e13;--ink-soft:#2a3140;--mut:#6c7686;--mut-2:#98a2b3;
+  --bg:#ffffff;--paper:#fcfdfe;--soft:#f4f6fa;--plate:#f7f9fc;--line:#e6eaf2;--line-2:#eff3f9;
+  /* depth system */
+  --sh-xs:0 1px 2px rgba(12,14,19,.05);
+  --sh-sm:0 1px 3px rgba(12,14,19,.06),0 3px 10px -2px rgba(12,14,19,.06);
+  --sh-md:0 2px 6px rgba(12,14,19,.06),0 12px 26px -8px rgba(12,14,19,.12);
+  --sh-lg:0 4px 12px rgba(12,14,19,.07),0 26px 54px -14px rgba(12,14,19,.18);
+  --sh-xl:0 8px 20px rgba(12,14,19,.08),0 44px 84px -20px rgba(12,14,19,.26);
+  --glow-r:0 10px 30px -8px rgba(216,31,42,.42);
+  --glow-y:0 10px 30px -8px rgba(255,210,31,.45);
+  /* geometry */
+  --r-xs:3px;--r-sm:5px;--r-md:8px;--r-lg:12px;--r-xl:18px;
+  --ease:cubic-bezier(.22,.8,.2,1);--ease-out:cubic-bezier(.16,1,.3,1);
+  /* Light theme is the design. Dark mode is deliberately disabled so the
+     storefront never flips to a dark palette when the OS is set to dark. */
+  color-scheme:light;
+}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:Inter,'Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;
@@ -237,8 +254,12 @@ h1.pt{font-size:26px;margin-bottom:16px;letter-spacing:-.5px;line-height:1.15}
 .p .im{position:relative;aspect-ratio:1/1;background:var(--soft);border-radius:3px;overflow:hidden;margin:6px 0 10px}
 /* contain, not cover: these panels are square but the photos are not, so
    cover was cropping the top/bottom off every device. */
-.p .im img{width:100%;height:100%;object-fit:contain;padding:8px;transition:transform .5s var(--ease)}
-.p:hover .im img{transform:scale(1.08)}
+/* The photo must sit INSIDE the panel at rest, leaving headroom, otherwise
+   the hover zoom immediately overflows overflow:hidden and clips the device.
+   Base 88% + 10% zoom = 96.8% at peak: always inside. */
+.p .im img{max-width:88%;max-height:88%;width:auto;height:auto;object-fit:contain;
+  transition:transform .6s var(--ease),filter .4s}
+.p:hover .im img{transform:scale(1.10)}
 .p small{color:var(--mut);font-size:10px;letter-spacing:.5px;font-weight:700}
 .p h3{font-size:13px;font-weight:500;line-height:1.35;margin-bottom:6px;flex:1;cursor:pointer}
 .p h3:hover{color:var(--r)}
@@ -309,8 +330,8 @@ h1.pt{font-size:26px;margin-bottom:16px;letter-spacing:-.5px;line-height:1.15}
 .cd div{background:#0d0f14;color:#fff;border-radius:3px;padding:9px 12px;text-align:center;font-size:10px;letter-spacing:.5px;min-width:52px}
 .cd b{display:block;font-size:19px;line-height:1.2;font-variant-numeric:tabular-nums}
 .deal .shot{position:relative;border-radius:4px;background:#fff;aspect-ratio:4/3;overflow:hidden;display:grid;place-items:center;padding:14px}
-.deal .shot img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transition:transform .5s var(--ease)}
-.deal:hover .shot img{transform:scale(1.05)}
+.deal .shot img{max-width:84%;max-height:84%;width:auto;height:auto;object-fit:contain;transition:transform .6s var(--ease)}
+.deal:hover .shot img{transform:scale(1.09)}
 
 /* ============ CHIPS ============ */
 .chips{display:flex;flex-wrap:wrap;gap:9px}
@@ -334,8 +355,8 @@ select:focus{outline:0;border-color:var(--r)}
 /* ============ PRODUCT DETAIL ============ */
 .pd{display:grid;grid-template-columns:1fr 1fr;gap:44px;padding-bottom:30px}
 .im.big{height:460px;border-radius:4px;padding:34px;position:relative;background:var(--soft);display:grid;place-items:center;overflow:hidden}
-.im.big img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transition:transform .5s var(--ease)}
-.im.big:hover img{transform:scale(1.06)}
+.im.big img{max-width:88%;max-height:88%;width:auto;height:auto;object-fit:contain;transition:transform .6s var(--ease)}
+.im.big:hover img{transform:scale(1.10)}
 .pd .badge{display:inline-flex;align-items:center;gap:6px;background:#eef8e6;color:#2f6b16;border:1px solid #cfe9b8;padding:5px 11px;border-radius:99px;font-size:11px;font-weight:700;margin-bottom:12px}
 .pd .row{display:flex;gap:10px;margin:22px 0;flex-wrap:wrap}
 .pd .meta{color:var(--mut);font-size:13px;line-height:1.7;margin-top:14px}
@@ -350,7 +371,7 @@ select:focus{outline:0;border-color:var(--r)}
 /* ============ CART / CHECKOUT ============ */
 .two{display:grid;grid-template-columns:1.55fr 1fr;gap:34px;align-items:start;padding-bottom:30px}
 .ci{display:grid;grid-template-columns:82px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
-.ci img{width:82px;height:82px;object-fit:contain;padding:5px;border-radius:3px;background:var(--soft)}
+.ci img{width:82px;height:82px;object-fit:contain;padding:8px;border-radius:var(--r-sm);background:var(--plate)}
 .ci h5{font-size:13px;font-weight:500;margin-bottom:3px}
 .ci h5 a:hover{color:var(--r)}
 .ci .sm2{color:var(--mut);font-size:12px}
@@ -430,7 +451,7 @@ footer a:hover{color:var(--y)}
 .mb2{background:var(--bg);border-radius:6px;max-width:760px;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:32px;position:relative;transform:translateY(22px) scale(.97);transition:transform .38s var(--ease);max-height:90vh;overflow:auto}
 .md.on .mb2{transform:none}
 .mb2 .im{height:290px;border-radius:4px;background:var(--soft);padding:18px;display:grid;place-items:center;overflow:hidden}
-.mb2 .im img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.mb2 .im img{max-width:86%;max-height:86%;width:auto;height:auto;object-fit:contain}
 .mb2 h3{font-size:22px;margin:6px 0;line-height:1.2}
 .mb2 .x{position:absolute;top:12px;right:14px;font-size:17px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);transition:background .2s}
 .mb2 .x:hover{background:var(--r);color:#fff}
@@ -446,6 +467,86 @@ footer a:hover{color:var(--y)}
 
 /* ============ PROGRESS BAR ============ */
 .pbar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--r),var(--y),var(--g));z-index:100;width:0;transition:width .12s linear}
+
+/* ============ PREMIUM SURFACE SYSTEM ============ */
+/* Cards float on a paper field with layered shadows, hairline borders and a
+   top-light gradient — the "lit from above" look agency sites use. */
+.p{background:linear-gradient(180deg,#fff 0%,var(--paper) 100%);
+  border:1px solid var(--line-2);box-shadow:var(--sh-xs)}
+.p:hover{box-shadow:var(--sh-lg);border-color:var(--line);transform:translateY(-5px)}
+.p .im{background:radial-gradient(ellipse at 50% 32%,#fff 0%,var(--plate) 68%,#eef2f8 100%);
+  border-radius:var(--r-md)}
+/* soft contact shadow so the product sits on a surface, not in a void */
+.p .im:before{content:"";position:absolute;left:26%;right:26%;bottom:10%;height:9px;
+  border-radius:50%;background:radial-gradient(ellipse,rgba(12,14,19,.22),transparent 72%);
+  filter:blur(6px);opacity:.5;transition:opacity .45s,transform .45s;pointer-events:none;z-index:1}
+.p:hover .im:before{opacity:.85;transform:scale(1.14)}
+.p .im img{position:relative;z-index:2}
+
+.cat{background:linear-gradient(165deg,#fff 0%,var(--soft) 100%);border:1px solid var(--line-2);
+  box-shadow:var(--sh-xs);border-radius:var(--r-md)}
+.cat:hover{box-shadow:var(--sh-md);background:linear-gradient(165deg,#fff,#fff)}
+
+.stats{background:var(--line-2);border-radius:var(--r-lg);box-shadow:var(--sh-sm);
+  border:1px solid var(--line);overflow:hidden}
+.stats div{background:linear-gradient(180deg,#fff,var(--paper))}
+.feat{background:var(--line-2);border-radius:var(--r-lg);box-shadow:var(--sh-sm);
+  overflow:hidden;border:1px solid var(--line)}
+.feat div{background:linear-gradient(180deg,#fff,var(--paper))}
+.deal{background:linear-gradient(150deg,var(--soft) 0%,#eef2f8 100%);
+  border:1px solid var(--line);box-shadow:var(--sh-md);border-radius:var(--r-lg)}
+.deal .shot{background:linear-gradient(180deg,#fff,var(--paper));box-shadow:var(--sh-sm);
+  border:1px solid var(--line-2);border-radius:var(--r-md)}
+.sm3,.card,.nl{box-shadow:var(--sh-sm)}
+.sm3{border:1px solid var(--line-2);border-radius:var(--r-md)}
+.quote{border-left:3px solid var(--r)}
+
+/* buttons: gradient face, inner highlight, brand glow on hover */
+.btn{background:linear-gradient(180deg,#e8323c 0%,var(--r) 48%,var(--r-deep) 100%);
+  box-shadow:var(--sh-sm),inset 0 1px 0 rgba(255,255,255,.22);border-radius:var(--r-sm)}
+.btn:hover{background:linear-gradient(180deg,#ef3a44 0%,#d81f2a 48%,#95101a 100%);
+  box-shadow:var(--sh-md),var(--glow-r),inset 0 1px 0 rgba(255,255,255,.28)}
+.btn.y{background:linear-gradient(180deg,#ffe25c 0%,var(--y) 52%,var(--y-deep) 100%);color:#171200;
+  box-shadow:var(--sh-sm),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.y:hover{box-shadow:var(--sh-md),var(--glow-y),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn.ghost{background:transparent;box-shadow:none;border:1.5px solid var(--line)}
+.btn.ghost:hover{background:#fff;box-shadow:var(--sh-sm);border-color:var(--ink);color:var(--ink)}
+.btn.dark{background:linear-gradient(180deg,#252b38,var(--ink));
+  box-shadow:var(--sh-sm),inset 0 1px 0 rgba(255,255,255,.12)}
+.btn.dark:hover{background:linear-gradient(180deg,#2d3444,#141821);box-shadow:var(--sh-md)}
+.btn.sm{border-radius:var(--r-xs)}
+
+header{box-shadow:0 1px 0 var(--line),0 8px 26px -18px rgba(12,14,19,.45)}
+.srch{border-radius:var(--r-sm);box-shadow:inset 0 1px 2px rgba(12,14,19,.04)}
+.srch:focus-within{box-shadow:0 0 0 4px rgba(216,31,42,.10),inset 0 1px 2px rgba(12,14,19,.03)}
+nav{background:linear-gradient(180deg,#e0242d,var(--r))}
+.ticker{background:linear-gradient(90deg,#0a0c11,#151a24,#0a0c11)}
+
+.fx input,.fx select,.fx textarea,.fx label.o{border-radius:var(--r-sm)}
+.fx input,.fx select,.fx textarea{box-shadow:inset 0 1px 2px rgba(12,14,19,.05);background:var(--paper)}
+.fx input:focus,.fx select:focus,.fx textarea:focus{background:#fff;box-shadow:0 0 0 4px rgba(216,31,42,.10)}
+select{border-radius:var(--r-sm);box-shadow:inset 0 1px 2px rgba(12,14,19,.04)}
+
+.drawer{box-shadow:-30px 0 80px rgba(6,8,12,.32)}
+.mb2{box-shadow:var(--sh-xl);border-radius:var(--r-lg)}
+.md{background:rgba(6,8,12,.58)}
+
+.chips a,.chips span{border-radius:99px;box-shadow:var(--sh-xs);background:#fff}
+.chips a:hover{box-shadow:var(--sh-sm)}
+
+.p .im img,.im.big img{filter:drop-shadow(0 6px 14px rgba(12,14,19,.10))}
+
+.sl{border-radius:var(--r-lg);box-shadow:var(--sh-lg),0 0 0 1px rgba(12,14,19,.05)}
+.sc{border-radius:var(--r-md);box-shadow:var(--sh-sm)}
+.sc:hover{box-shadow:var(--sh-lg)}
+.sc.a{background:linear-gradient(160deg,#79cd49,var(--g))}
+.sc.b{background:linear-gradient(160deg,#ffe25c,var(--y))}
+.sc.c{background:linear-gradient(160deg,#1b212c,#0a0c11);box-shadow:var(--sh-md)}
+
+.stats b{color:var(--ink)}
+.stats b span{color:var(--r)}
+
+:focus-visible{outline:2px solid var(--r);outline-offset:3px;border-radius:2px}
 
 /* ===== ELEGANCE LAYER ===== */
 /* serif italic accent for editorial pull-quotes and eyebrows */
@@ -595,7 +696,7 @@ nav a:hover:after{animation:shimmer 1.1s linear infinite}
 .dline{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:13px 0;
   border-bottom:1px solid var(--line);animation:slideIn .4s var(--ease) both}
 @keyframes slideIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
-.dline img{width:64px;height:64px;object-fit:contain;background:var(--soft);border-radius:3px;padding:4px}
+.dline img{width:64px;height:64px;object-fit:contain;background:var(--plate);border-radius:var(--r-sm);padding:7px}
 .dline h5{font-size:12.5px;font-weight:500;line-height:1.3;margin-bottom:3px}
 .dline .sm2{color:var(--mut);font-size:11.5px}
 .dline .q{margin-top:5px}
