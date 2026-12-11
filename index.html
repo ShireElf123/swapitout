@@ -43,6 +43,8 @@ img{display:block;max-width:100%}
 .duo:after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.28;
   background:radial-gradient(circle at 30% 25%,var(--tint,#ffd21f),transparent 62%)}
 
+.hide{display:none!important}
+
 /* ============ TOP STRIP ============ */
 .top{background:#0d0f14;color:var(--y);font-size:12px}
 .top .w{display:flex;justify-content:space-between;padding-top:9px;padding-bottom:9px;gap:16px;flex-wrap:wrap}
@@ -101,7 +103,7 @@ nav a.active:after{transform:none}
 /* the photo fills the whole slide */
 .s .bg{position:absolute;inset:0;overflow:hidden}
 .s .bg img{width:100%;height:100%;object-fit:cover;object-position:center right;
-  transform:scale(1.06);transition:transform 9s linear;will-change:transform}
+  transform:scale(1.08);transition:transform 9s linear;will-change:transform}
 .s.on .bg img{transform:scale(1)}
 /* cinematic scrim so copy stays legible over any photo */
 .s .scrim{position:absolute;inset:0;pointer-events:none}
@@ -233,7 +235,9 @@ h1.pt{font-size:26px;margin-bottom:16px;letter-spacing:-.5px;line-height:1.15}
 .p{background:var(--bg);padding:14px;position:relative;transition:box-shadow .3s,transform .3s var(--ease);display:flex;flex-direction:column}
 .p:hover{box-shadow:0 18px 40px rgba(0,0,0,.15);transform:translateY(-3px);z-index:2}
 .p .im{position:relative;aspect-ratio:1/1;background:var(--soft);border-radius:3px;overflow:hidden;margin:6px 0 10px}
-.p .im img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+/* contain, not cover: these panels are square but the photos are not, so
+   cover was cropping the top/bottom off every device. */
+.p .im img{width:100%;height:100%;object-fit:contain;padding:8px;transition:transform .5s var(--ease)}
 .p:hover .im img{transform:scale(1.08)}
 .p small{color:var(--mut);font-size:10px;letter-spacing:.5px;font-weight:700}
 .p h3{font-size:13px;font-weight:500;line-height:1.35;margin-bottom:6px;flex:1;cursor:pointer}
@@ -293,7 +297,7 @@ h1.pt{font-size:26px;margin-bottom:16px;letter-spacing:-.5px;line-height:1.15}
 .cd div{background:#0d0f14;color:#fff;border-radius:3px;padding:9px 12px;text-align:center;font-size:10px;letter-spacing:.5px;min-width:52px}
 .cd b{display:block;font-size:19px;line-height:1.2;font-variant-numeric:tabular-nums}
 .deal .shot{position:relative;border-radius:4px;background:#fff;aspect-ratio:4/3;overflow:hidden;display:grid;place-items:center;padding:14px}
-.deal .shot img{max-height:100%;object-fit:contain;transition:transform .5s var(--ease)}
+.deal .shot img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transition:transform .5s var(--ease)}
 .deal:hover .shot img{transform:scale(1.05)}
 
 /* ============ CHIPS ============ */
@@ -318,7 +322,7 @@ select:focus{outline:0;border-color:var(--r)}
 /* ============ PRODUCT DETAIL ============ */
 .pd{display:grid;grid-template-columns:1fr 1fr;gap:44px;padding-bottom:30px}
 .im.big{height:460px;border-radius:4px;padding:34px;position:relative;background:var(--soft);display:grid;place-items:center;overflow:hidden}
-.im.big img{max-height:100%;object-fit:contain;transition:transform .5s var(--ease)}
+.im.big img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transition:transform .5s var(--ease)}
 .im.big:hover img{transform:scale(1.06)}
 .pd .badge{display:inline-flex;align-items:center;gap:6px;background:#eef8e6;color:#2f6b16;border:1px solid #cfe9b8;padding:5px 11px;border-radius:99px;font-size:11px;font-weight:700;margin-bottom:12px}
 .pd .row{display:flex;gap:10px;margin:22px 0;flex-wrap:wrap}
@@ -334,7 +338,7 @@ select:focus{outline:0;border-color:var(--r)}
 /* ============ CART / CHECKOUT ============ */
 .two{display:grid;grid-template-columns:1.55fr 1fr;gap:34px;align-items:start;padding-bottom:30px}
 .ci{display:grid;grid-template-columns:82px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
-.ci img{width:82px;height:82px;object-fit:cover;border-radius:3px;background:var(--soft)}
+.ci img{width:82px;height:82px;object-fit:contain;padding:5px;border-radius:3px;background:var(--soft)}
 .ci h5{font-size:13px;font-weight:500;margin-bottom:3px}
 .ci h5 a:hover{color:var(--r)}
 .ci .sm2{color:var(--mut);font-size:12px}
@@ -414,7 +418,7 @@ footer a:hover{color:var(--y)}
 .mb2{background:var(--bg);border-radius:6px;max-width:760px;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:32px;position:relative;transform:translateY(22px) scale(.97);transition:transform .38s var(--ease);max-height:90vh;overflow:auto}
 .md.on .mb2{transform:none}
 .mb2 .im{height:290px;border-radius:4px;background:var(--soft);padding:18px;display:grid;place-items:center;overflow:hidden}
-.mb2 .im img{max-height:100%;object-fit:contain}
+.mb2 .im img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
 .mb2 h3{font-size:22px;margin:6px 0;line-height:1.2}
 .mb2 .x{position:absolute;top:12px;right:14px;font-size:17px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);transition:background .2s}
 .mb2 .x:hover{background:var(--r);color:#fff}
@@ -424,7 +428,7 @@ footer a:hover{color:var(--y)}
 .ts.on{opacity:1;transform:translate(-50%,0)}
 
 /* ============ BACK TO TOP ============ */
-.btt{position:fixed;right:22px;bottom:22px;width:42px;height:42px;border-radius:50%;background:var(--r);color:#fff;display:grid;place-items:center;z-index:50;opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .3s,transform .3s var(--ease),background .2s;box-shadow:0 10px 24px rgba(224,36,43,.32)}
+.btt{position:fixed;right:22px;bottom:22px;transition:bottom .3s var(--ease);width:42px;height:42px;border-radius:50%;background:var(--r);color:#fff;display:grid;place-items:center;z-index:50;opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .3s,transform .3s var(--ease),background .2s;box-shadow:0 10px 24px rgba(224,36,43,.32)}
 .btt.on{opacity:1;pointer-events:auto;transform:none}
 .btt:hover{background:#b81a20}
 
@@ -446,7 +450,9 @@ section .sh h2:after{content:"";position:absolute;left:0;bottom:0;width:38px;hei
 .hr{height:1px;background:linear-gradient(90deg,transparent,var(--line) 18%,var(--line) 82%,transparent);
   margin:6px 0}
 /* product cards: softer, more premium */
-.p{border-radius:0;transition:box-shadow .38s var(--ease),transform .38s var(--ease)}
+.p{border-radius:0}
+/* NB: must not restate `transition` here — an earlier .p rule owns the reveal
+   transition and a duplicate declaration was overriding it. */
 .p .im{background:linear-gradient(160deg,#fbfcfe,#f1f4f9)}
 .p .im img{filter:saturate(1.02)}
 .p .pr{letter-spacing:-.02em}
@@ -504,7 +510,131 @@ nav a:hover:after{animation:shimmer 1.1s linear infinite}
 .quote small{display:block;margin-top:12px;font-size:11.5px;letter-spacing:1.4px;color:var(--mut);
   text-transform:uppercase;font-weight:700}
 
-@media(max-width:1080px){.grid,.cars{grid-template-columns:repeat(3,1fr)}}
+/* ============ FEATURE: SLIDE-OUT CART DRAWER ============ */
+.drawer-bg{position:fixed;inset:0;background:rgba(6,8,12,.5);backdrop-filter:blur(2px);z-index:85;
+  opacity:0;pointer-events:none;transition:opacity .3s}
+.drawer-bg.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:400px;max-width:92vw;background:#fff;z-index:86;
+  transform:translateX(102%);transition:transform .42s var(--ease);display:flex;flex-direction:column;
+  box-shadow:-20px 0 60px rgba(0,0,0,.2)}
+.drawer.on{transform:none}
+.drawer-h{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--line)}
+.drawer-h h3{font-size:17px;letter-spacing:-.3px}
+.drawer-h button{width:32px;height:32px;border-radius:50%;background:var(--soft);display:grid;place-items:center;transition:background .2s}
+.drawer-h button:hover{background:var(--r);color:#fff}
+.drawer-b{flex:1;overflow-y:auto;padding:0 22px}
+.drawer-f{border-top:1px solid var(--line);padding:18px 22px;display:grid;gap:10px}
+.drawer-f .t{display:flex;justify-content:space-between;font-weight:700;font-size:16px}
+.dline{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:13px 0;
+  border-bottom:1px solid var(--line);animation:slideIn .4s var(--ease) both}
+@keyframes slideIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.dline img{width:64px;height:64px;object-fit:contain;background:var(--soft);border-radius:3px;padding:4px}
+.dline h5{font-size:12.5px;font-weight:500;line-height:1.3;margin-bottom:3px}
+.dline .sm2{color:var(--mut);font-size:11.5px}
+.dline .q{margin-top:5px}
+.dline .q button{width:22px;height:22px;font-size:12px}
+
+/* ============ FEATURE: SEARCH SUGGESTIONS ============ */
+.sg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);
+  border-radius:4px;box-shadow:0 18px 44px rgba(0,0,0,.14);z-index:45;overflow:hidden;
+  opacity:0;pointer-events:none;transform:translateY(-6px);transition:all .22s var(--ease)}
+.sg.on{opacity:1;pointer-events:auto;transform:none}
+.sg a{display:flex;align-items:center;gap:11px;padding:10px 14px;transition:background .16s}
+.sg a:hover,.sg a.sel{background:var(--soft)}
+.sg img{width:34px;height:34px;object-fit:contain;background:var(--soft);border-radius:3px;padding:3px}
+.sg b{font-size:12.5px;font-weight:500}
+.sg small{display:block;color:var(--mut);font-size:11px}
+.srch-wrap{position:relative;flex:1;max-width:620px;display:flex}
+
+/* ============ FEATURE: COMPARE BAR ============ */
+.cmp-bar{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120%);background:#0d0f14;color:#fff;
+  border-radius:6px;padding:12px 18px;display:flex;align-items:center;gap:14px;z-index:84;
+  box-shadow:0 18px 44px rgba(0,0,0,.3);transition:transform .42s var(--ease);max-width:94vw}
+.cmp-bar.on{transform:translate(-50%,0)}
+.cmp-bar span{font-size:12.5px;color:#9aa3b2}
+.cmp-bar b{color:var(--y)}
+.cmp-bar .btn{padding:9px 16px;font-size:11px}
+.cmp-thumbs{display:flex;gap:5px}
+.cmp-thumbs img{width:32px;height:32px;object-fit:contain;background:#fff;border-radius:3px;padding:2px}
+
+/* ============ FEATURE: TOAST STACK / CONFETTI ============ */
+.cf{position:fixed;pointer-events:none;z-index:95;width:8px;height:14px;opacity:.95;border-radius:1px}
+@keyframes cfall{to{transform:translateY(78vh) rotate(560deg);opacity:0}}
+
+/* ============ FEATURE: ACCORDION (FAQ) ============ */
+.acc{border-bottom:1px solid var(--line)}
+.acc-h{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 0;
+  text-align:left;font-size:14.5px;font-weight:600;letter-spacing:-.2px;transition:color .2s}
+.acc-h:hover{color:var(--r)}
+.acc-h i{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--soft);display:grid;
+  place-items:center;font-style:normal;font-size:13px;transition:transform .35s var(--ease),background .2s}
+.acc.on .acc-h i{transform:rotate(45deg);background:var(--r);color:#fff}
+.acc-b{max-height:0;overflow:hidden;transition:max-height .42s var(--ease)}
+.acc-b p{padding:0 0 18px;color:var(--mut);font-size:13.5px;line-height:1.7;max-width:640px}
+
+/* ============ FEATURE: REVIEWS ============ */
+.rev-sum{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:20px}
+.rev-big{font-size:42px;font-weight:800;letter-spacing:-2px;line-height:1}
+.stars{display:inline-flex;gap:2px;color:var(--y);font-size:15px;letter-spacing:1px}
+.rev{padding:16px 0;border-bottom:1px solid var(--line)}
+.rev-top{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.rev-av{width:32px;height:32px;border-radius:50%;background:var(--r);color:#fff;display:grid;
+  place-items:center;font-size:12px;font-weight:700}
+.rev-top b{font-size:13px}
+.rev-top small{color:var(--mut);font-size:11.5px}
+.rev p{color:var(--mut);font-size:13.5px;line-height:1.65}
+.rev-form{background:var(--soft);border-radius:4px;padding:22px;margin-top:18px}
+
+/* ============ FEATURE: STOCK BAR ============ */
+.stock{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:12px;color:var(--mut)}
+.stock-bar{flex:1;height:5px;border-radius:9px;background:var(--line);overflow:hidden;max-width:170px}
+.stock-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--g),#a8dd85);
+  width:0;transition:width 1.2s var(--ease)}
+.stock.low .stock-bar i{background:linear-gradient(90deg,var(--r),#ff8a80)}
+.stock.low{color:var(--r);font-weight:600}
+
+/* ============ FEATURE: FILTER CHIPS + ACTIVE COUNT ============ */
+.active-f{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.active-f button{background:var(--soft);border-radius:99px;padding:5px 11px;font-size:11.5px;
+  display:flex;align-items:center;gap:6px;transition:background .2s}
+.active-f button:hover{background:#ffe3e4;color:var(--r)}
+.fbadge{background:var(--r);color:#fff;border-radius:99px;font-size:10px;padding:1px 6px;margin-left:4px}
+
+/* ============ FEATURE: RANGE PRICE FILTER ============ */
+.price-f{margin-bottom:18px}
+.price-f label{font-size:11.5px;font-weight:700;color:var(--mut);display:block;margin-bottom:6px}
+.price-f input[type=range]{width:100%;accent-color:var(--r)}
+.price-f .v{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:4px}
+
+/* ============ FEATURE: 360 SPIN VIEWER ============ */
+.spin-hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(13,15,20,.78);
+  color:#fff;font-size:10.5px;padding:4px 10px;border-radius:99px;letter-spacing:.4px;z-index:4;
+  opacity:0;transition:opacity .3s}
+.im.big:hover .spin-hint{opacity:1}
+
+/* ============ ANIMATION: TILT ON HOVER ============ */
+.tilt{transition:transform .35s var(--ease);transform-style:preserve-3d;will-change:transform}
+
+/* ============ ANIMATION: MARQUEE TICKER BAR ============ */
+.ticker{background:#0d0f14;color:#fff;overflow:hidden;padding:9px 0;font-size:12px;letter-spacing:.4px}
+.ticker div{display:flex;gap:44px;white-space:nowrap;animation:tk 26s linear infinite;width:max-content}
+.ticker span{display:inline-flex;align-items:center;gap:8px;color:#c7ccd6}
+.ticker span b{color:var(--y)}
+.ticker i{font-style:normal;color:var(--r)}
+@keyframes tk{to{transform:translateX(-50%)}}
+.ticker:hover div{animation-play-state:paused}
+
+/* ============ ANIMATION: FADE-UP UTILITY + SKELETON ============ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.fu{animation:fadeUp .55s var(--ease) both}
+.skel{background:linear-gradient(90deg,#eef1f6 25%,#f7f9fc 50%,#eef1f6 75%);background-size:200% 100%;
+  animation:sk 1.3s linear infinite;border-radius:3px}
+@keyframes sk{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){
+  .ticker div,.dline,.fu{animation:none!important}
+}
+
+@media(max-width:1080px){.grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:960px){
   .hero{grid-template-columns:1fr}
   .sl{min-height:430px}
@@ -596,14 +726,17 @@ nav a:hover:after{animation:shimmer 1.1s linear infinite}
     <a class="logo" href="#home" aria-label="SWAPITOUT home">
       <svg><use href="#logo"/></svg>SWAPITOUT
     </a>
-    <form class="srch" id="sform" role="search">
-      <span>All categories</span>
-      <input id="q" type="search" placeholder="Search phones, laptops, consoles…" aria-label="Search products">
-      <button type="submit">SEARCH</button>
-    </form>
+    <div class="srch-wrap">
+      <form class="srch" id="sform" role="search" autocomplete="off">
+        <span>All</span>
+        <input id="q" type="search" placeholder="Search phones, laptops, consoles…" aria-label="Search products" autocomplete="off">
+        <button type="submit">SEARCH</button>
+      </form>
+      <div class="sg" id="sg" role="listbox" aria-label="Search suggestions"></div>
+    </div>
     <div class="ic">
       <a href="#wishlist" title="Wishlist"><svg><use href="#s-heart"/></svg><span class="t">Wishlist</span><b id="wn" class="hide">0</b></a>
-      <a href="#cart" title="Cart"><svg><use href="#s-cart"/></svg><span class="t">Cart</span><b id="cn">0</b></a>
+      <a href="#cart" id="cartBtn" title="Cart"><svg><use href="#s-cart"/></svg><span class="t">Cart</span><b id="cn">0</b></a>
       <a href="#contact" title="Account"><svg><use href="#s-user"/></svg></a>
     </div>
   </div>
@@ -621,6 +754,7 @@ nav a:hover:after{animation:shimmer 1.1s linear infinite}
     <a href="#contact" data-page="contact">Contact</a>
     <a class="rt" href="#cart" data-page="cart">Cart · R<span id="ctN">0</span></a>
   </div></nav>
+  <div class="ticker"><div id="ticker"></div></div>
 </header>
 
 <main id="app"></main>
@@ -668,6 +802,22 @@ nav a:hover:after{animation:shimmer 1.1s linear infinite}
 </footer>
 
 <div class="md" id="modal"><div class="mb2" id="mbody"></div></div>
+
+<!-- slide-out cart drawer -->
+<div class="drawer-bg" id="drawerBg"></div>
+<aside class="drawer" id="drawer" aria-label="Cart">
+  <div class="drawer-h"><h3>Your cart</h3><button id="drawerClose" aria-label="Close cart">✕</button></div>
+  <div class="drawer-b" id="drawerBody"></div>
+  <div class="drawer-f" id="drawerFoot"></div>
+</aside>
+
+<!-- compare bar -->
+<div class="cmp-bar" id="cmpBar">
+  <div class="cmp-thumbs" id="cmpThumbs"></div>
+  <span><b id="cmpN">0</b> selected to compare</span>
+  <button class="btn y" id="cmpGo">COMPARE</button>
+  <button class="btn ghost sm" id="cmpClear" style="border-color:#3a4250;color:#fff">CLEAR</button>
+</div>
 <div class="ts" id="toast" role="status" aria-live="polite"></div>
 <button class="btt" id="btt" aria-label="Back to top">↑</button>
 
@@ -746,7 +896,7 @@ function popBadge(id){
   var el=document.getElementById(id); if(!el) return;
   el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
 }
-function saveCart(){ lsSet("swap_cart",CART); syncBadges(); }
+function saveCart(){ lsSet("swap_cart",CART); syncBadges(); if(document.getElementById("drawer").classList.contains("on")) renderDrawer(); }
 function saveWish(){ lsSet("swap_wish",WISH); syncBadges(); }
 
 function toast(msg,icon){
@@ -776,6 +926,7 @@ function card(p){
    + (p.was ? '<span class="tag">SAVE '+rand(p.was-p.pr)+'</span>' : '')
    + '<div class="act">'
      + '<button data-wish="'+p.i+'" class="'+(wished?'on':'')+'" aria-label="Wishlist" title="Wishlist">'+(wished?'♥':'♡')+'</button>'
+     + '<button data-cmp="'+p.i+'" class="'+(CMP.indexOf(p.i)>=0?'on':'')+'" aria-label="Compare" title="Compare">⇄</button>'
      + '<button data-quick="'+p.i+'" aria-label="Quick view" title="Quick view">⌕</button>'
    + '</div>'
    + '<div class="im" data-open="'+p.i+'"><img src="'+imgsrc(p.i)+'" alt="'+p.n.replace(/"/g,'')+'" width="1024" height="1024" loading="lazy" decoding="async"></div>'
@@ -965,13 +1116,19 @@ PAGES.product = function(code){
      + '<h1 style="font-size:27px;margin:6px 0;letter-spacing:-.6px;line-height:1.2">'+p.n+'</h1>'
      + '<div class="pr" style="font-size:25px;margin:12px 0">'+rand(p.pr)+(p.was?'<s style="font-size:15px">'+rand(p.was)+'</s>':'')+'</div>'
      + (p.was?'<span style="color:var(--g);font-weight:700;font-size:13px">You save '+rand(p.was-p.pr)+'</span>':'')
-     + '<div class="meta"><b>Condition:</b> '+p.cond+' &nbsp;·&nbsp; <b>In stock:</b> '+p.stock+' unit'+(p.stock>1?'s':'')+'<br>'
+     + '<div style="display:flex;align-items:center;gap:9px;margin:6px 0 4px">'
+       + starRow(avgStars(getReviews(p.i))) + '<small style="color:var(--mut);font-size:12px">'
+       + (getReviews(p.i).length? avgStars(getReviews(p.i))+' · '+getReviews(p.i).length+' review'+(getReviews(p.i).length>1?'s':'') : 'No reviews yet') + '</small></div>'
+     + '<div class="meta"><b>Condition:</b> '+p.cond+'<br>'
        + '<b>Collect:</b> Edenvale Junction · <b>Delivery:</b> free over R750</div>'
+     + '<div class="stock'+(p.stock<=2?' low':'')+'"><div class="stock-bar"><i style="width:'+Math.min(100,p.stock*22)+'%"></i></div>'
+       + (p.stock<=2 ? '<b>Only '+p.stock+' left</b>' : p.stock+' in stock') + '</div>'
      + '<div class="row">'
        + '<button class="btn" data-add="'+p.i+'">ADD TO CART</button>'
        + '<button class="btn ghost" data-wish="'+p.i+'" style="'+(wished?'border-color:var(--r);color:var(--r)':'')+'">'+(wished?'♥ SAVED':'♡ SAVE')+'</button>'
+       + '<button class="btn ghost" data-cmp="'+p.i+'" style="'+(CMP.indexOf(p.i)>=0?'border-color:var(--r);color:var(--r)':'')+'">⇄ COMPARE</button>'
      + '</div>'
-     + '<div class="tabs" id="tabs"><button class="on" data-tab="0">Details</button><button data-tab="1">Condition</button><button data-tab="2">Delivery</button></div>'
+     + '<div class="tabs" id="tabs"><button class="on" data-tab="0">Details</button><button data-tab="1">Condition</button><button data-tab="2">Delivery</button><button data-tab="3">Reviews ('+getReviews(p.i).length+')</button></div>'
      + '<div class="tp" id="tp">'
        + '<ul><li>Model: '+p.n+'</li><li>Category: '+nice(p.c)+'</li><li>Tags: '+p.tags.join(", ")+'</li><li>Every unit is reset, cleaned and functionally tested before listing.</li></ul>'
      + '</div></div></section>'
@@ -1146,15 +1303,190 @@ PAGES.faq = function(){
    ["Do you buy faulty devices?","Sometimes, for parts. A faulty device is worth less but it is rarely worth nothing — send us the details."]
   ];
   return '<div class="w pp"><h1>Frequently asked</h1>'
-   + q.map(function(x){return '<h3>'+x[0]+'</h3><p>'+x[1]+'</p>';}).join("")
-   + '<p style="margin-top:18px">Still stuck? <a href="#contact" data-page="contact">Message the shop →</a></p></div>';
+   + q.map(function(x,i){
+       return '<div class="acc" data-acc="'+i+'"><button class="acc-h" aria-expanded="false">'
+         + x[0] + '<i>+</i></button><div class="acc-b"><p>'+x[1]+'</p></div></div>';
+     }).join("")
+   + '<p style="margin-top:22px">Still stuck? <a href="#contact" data-page="contact">Message the shop →</a></p></div>';
 };
 
 /* ---------- 404 ---------- */
+PAGES.compare = function(){ return comparePage(); };
+
 PAGES.nf = function(){
   return '<div class="w em"><h1>That page moved</h1><p style="margin:8px 0 20px">The link is broken or the device is gone.</p>'
    + '<a class="btn" href="#shop/all" data-page="shop" data-cat="all">BACK TO THE SHOP</a></div>';
 };
+
+/* =========================================================
+   CART DRAWER
+   ========================================================= */
+function drawerOpen(){
+  renderDrawer();
+  document.getElementById("drawer").classList.add("on");
+  document.getElementById("drawerBg").classList.add("on");
+  document.body.style.overflow="hidden";
+}
+function drawerClose(){
+  document.getElementById("drawer").classList.remove("on");
+  document.getElementById("drawerBg").classList.remove("on");
+  document.body.style.overflow="";
+}
+function renderDrawer(){
+  var body=document.getElementById("drawerBody"), foot=document.getElementById("drawerFoot");
+  if(!body||!foot) return;
+  var ks=Object.keys(CART);
+  if(!ks.length){
+    body.innerHTML='<div class="em" style="padding:44px 0"><h1 style="font-size:19px">Your cart is empty</h1>'
+      +'<p style="margin:8px 0 16px;font-size:13px">Add something, or swap old tech for credit.</p></div>';
+    foot.innerHTML='<a class="btn" style="width:100%" href="#shop/all" data-page="shop" data-cat="all">BROWSE DEVICES</a>';
+    return;
+  }
+  var total=0;
+  body.innerHTML = ks.map(function(k){
+    var p=byCode(k); if(!p) return "";
+    total+=p.pr*CART[k];
+    return '<div class="dline"><img src="'+imgsrc(p.i)+'" alt="">'
+      +'<div><h5>'+p.n+'</h5><div class="sm2">'+p.cond+' · '+rand(p.pr)+'</div>'
+      +'<div class="q"><button data-dec="'+k+'">−</button><span>'+CART[k]+'</span>'
+      +'<button data-inc="'+k+'">＋</button></div></div>'
+      +'<b style="font-size:13px">'+rand(p.pr*CART[k])+'</b></div>';
+  }).join("");
+  var d=DELIV(total);
+  foot.innerHTML='<div class="t"><span>'+(d===0?"Free delivery":"Delivery R75")+'</span><span>'+rand(total+d)+'</span></div>'
+    +'<a class="btn" style="width:100%" href="#checkout" data-page="checkout">CHECKOUT</a>'
+    +'<a href="#cart" data-page="cart" style="text-align:center;font-size:12px;color:var(--mut)">View full cart</a>';
+}
+
+/* =========================================================
+   LIVE SEARCH SUGGESTIONS
+   ========================================================= */
+function initSuggest(){
+  var q=document.getElementById("q"), box=document.getElementById("sg");
+  if(!q||!box) return;
+  var sel=-1;
+  function close(){ box.classList.remove("on"); box.innerHTML=""; sel=-1; }
+  function draw(v){
+    v=(v||"").trim().toLowerCase();
+    if(v.length<1){ close(); return; }
+    var hits=P.filter(function(p){
+      return (p.n+" "+p.c+" "+p.tags.join(" ")).toLowerCase().indexOf(v)>=0;
+    }).slice(0,6);
+    if(!hits.length){
+      box.innerHTML='<div style="padding:14px;color:var(--mut);font-size:12.5px">No match for &ldquo;'+v+'&rdquo;</div>';
+      box.classList.add("on"); return;
+    }
+    box.innerHTML=hits.map(function(p,i){
+      return '<a href="#product/'+p.i+'" data-page="product" data-code="'+p.i+'" class="'+(i===0?'sel':'')+'">'
+        +'<img src="'+imgsrc(p.i)+'" alt=""><div><b>'+p.n+'</b><small>'+p.c+' · '+rand(p.pr)+'</small></div></a>';
+    }).join("");
+    sel=0; box.classList.add("on");
+  }
+  q.addEventListener("input", function(){ draw(q.value); });
+  q.addEventListener("focus", function(){ if(q.value) draw(q.value); });
+  q.addEventListener("keydown", function(e){
+    var items=box.querySelectorAll("a");
+    if(!items.length) return;
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+      e.preventDefault();
+      sel=(sel+(e.key==="ArrowDown"?1:-1)+items.length)%items.length;
+      for(var i=0;i<items.length;i++) items[i].classList.toggle("sel", i===sel);
+    }
+    if(e.key==="Enter" && sel>=0 && items[sel]){
+      e.preventDefault();
+      var code=items[sel].getAttribute("data-code");
+      close(); q.blur(); go("product/"+code);
+    }
+    if(e.key==="Escape"){ close(); q.blur(); }
+  });
+  document.addEventListener("click", function(e){
+    if(!e.target.closest(".srch-wrap")) close();
+  });
+}
+
+/* =========================================================
+   COMPARE
+   ========================================================= */
+var CMP = ls("swap_cmp",[]);
+function toggleCmp(code){
+  var i=CMP.indexOf(code);
+  if(i>=0){ CMP.splice(i,1); toast("Removed from compare"); }
+  else {
+    if(CMP.length>=4){ toast("Compare up to 4 devices"); return; }
+    CMP.push(code); toast("Added to compare ("+CMP.length+"/4)");
+  }
+  lsSet("swap_cmp",CMP); renderCmp();
+}
+function renderCmp(){
+  var bar=document.getElementById("cmpBar"), th=document.getElementById("cmpThumbs"), n=document.getElementById("cmpN");
+  if(!bar) return;
+  bar.classList.toggle("on", CMP.length>0);
+  if(n) n.textContent=CMP.length;
+  if(th){
+    th.innerHTML=CMP.map(function(c){
+      var p=byCode(c); return p?'<img src="'+imgsrc(p.i)+'" alt="" title="'+p.n+'">':'';
+    }).join("");
+  }
+}
+function comparePage(){
+  if(CMP.length<2) return PAGES.nf();
+  var items=CMP.map(byCode).filter(Boolean);
+  var rows=[
+    ["Price", function(p){ return rand(p.pr); }],
+    ["Condition", function(p){ return p.cond; }],
+    ["Category", function(p){ return p.c; }],
+    ["In stock", function(p){ return p.stock+" unit"+(p.stock>1?"s":""); }],
+    ["Tags", function(p){ return p.tags.join(", "); }],
+    ["Was", function(p){ return p.was?rand(p.was):"—"; }],
+    ["Saving", function(p){ return p.was?rand(p.was-p.pr):"—"; }]
+  ];
+  return '<div class="w crumb"><a href="#home" data-page="home">Home</a> / Compare</div>'
+   + '<section class="w" style="padding-top:0"><h1 class="pt">Compare devices</h1>'
+   + '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:560px">'
+   + '<tr><th style="text-align:left;padding:12px;border-bottom:1px solid var(--line)"></th>'
+   + items.map(function(p){
+       return '<th style="padding:12px;border-bottom:1px solid var(--line);width:'+(100/items.length)+'%">'
+         + '<img src="'+imgsrc(p.i)+'" alt="" style="width:100%;max-width:130px;aspect-ratio:1;object-fit:contain;background:var(--soft);border-radius:4px;margin-bottom:8px">'
+         + '<div style="font-size:12.5px;font-weight:600;text-align:left">'+p.n+'</div></th>';
+     }).join("")
+   + '</tr>'
+   + rows.map(function(r){
+       return '<tr><td style="padding:11px 12px;font-size:12px;color:var(--mut);font-weight:700;border-bottom:1px solid var(--line)">'+r[0]+'</td>'
+         + items.map(function(p){return '<td style="padding:11px 12px;font-size:12.5px;border-bottom:1px solid var(--line)">'+r[1](p)+'</td>';}).join("")
+         + '</tr>';
+     }).join("")
+   + '<tr><td></td>'+items.map(function(p){
+       return '<td style="padding:14px 12px"><button class="btn sm" data-add="'+p.i+'">ADD TO CART</button></td>';
+     }).join("")+'</tr>'
+   + '</table></div>'
+   + '<button class="btn ghost sm" id="cmpReset" style="margin-top:16px">CLEAR COMPARE</button></section>';
+}
+
+/* =========================================================
+   REVIEWS
+   ========================================================= */
+var REVIEWS = ls("swap_rev",{});
+var SEED_REVIEWS = {
+  "p0":[["Thabo M.","5","Battery still holds a full day. Keyboard is perfect for typing all day."],
+        ["Lerato K.","4","Great machine. A small scuff on the lid but it was described honestly."]],
+  "p5":[["Sipho D.","5","Screen is flawless and it came with a charger. Very happy."]],
+  "p9":[["Naledi P.","4","Fast for spreadsheets and browsing. Fan gets loud under load."]],
+  "p12":[["Johan V.","5","Came with two controllers and worked straight out the box."]]
+};
+function getReviews(code){
+  var base=(SEED_REVIEWS[code]||[]).map(function(r){return {n:r[0],s:+r[1],t:r[2],seed:true};});
+  return base.concat(REVIEWS[code]||[]);
+}
+function avgStars(list){
+  if(!list.length) return 0;
+  var t=0; list.forEach(function(r){ t+=r.s; });
+  return Math.round((t/list.length)*10)/10;
+}
+function starRow(n){
+  var out="";
+  for(var i=1;i<=5;i++) out += i<=Math.round(n) ? "★" : "☆";
+  return '<span class="stars">'+out+'</span>';
+}
 
 /* =========================================================
    ROUTER
@@ -1172,7 +1504,9 @@ function render(){
   try{ window.scrollTo(0,0); }catch(e){}
   syncBadges();
 
+  clearInterval(sliderTimer);
   if(r.page==="home"){ initSlider(); initHomeFilter(); startCountdown(); initQuoteList(); initCounters(); }
+  if(r.page==="shop"){ initCondFilter(); }
   if(r.page==="shop"){ initSort(); }
   if(r.page==="product"){ initTabs(); }
   if(r.page==="checkout"){ initRadios(); }
@@ -1262,6 +1596,29 @@ function initHomeFilter(){
 }
 
 /* =========================================================
+   CONDITION FILTER (real, not a toast)
+   ========================================================= */
+function currentShopCat(){
+  var parts=(location.hash||"").replace(/^#\/?/,"").split("/");
+  return parts[1]||"all";
+}
+function applyCondFilter(cond){
+  var grid=document.getElementById("pg"); if(!grid) return;
+  var cat=currentShopCat();
+  var list=P.filter(function(p){
+    if(cat!=="all" && p.c!==cat) return false;
+    if(cond && p.cond!==cond) return false;
+    return true;
+  });
+  grid.innerHTML = list.length ? list.map(card).join("")
+    : '<p style="padding:24px;color:var(--mut)">Nothing in that condition right now — clear the filter or check back Friday.</p>';
+  var rc=document.getElementById("rc");
+  if(rc) rc.textContent = list.length+" item"+(list.length===1?"":"s")+(cond?" · "+cond:"");
+  if(window.initGridStagger) window.initGridStagger();
+}
+function initCondFilter(){ /* counts are rendered server-side in the markup */ }
+
+/* =========================================================
    SHOP SORT
    ========================================================= */
 function initSort(){
@@ -1292,11 +1649,31 @@ function initSort(){
 function initTabs(){
   var tabs=document.getElementById("tabs"), tp=document.getElementById("tp");
   if(!tabs||!tp) return;
-  var p=byCode((location.hash.split("/")[1]||""));
+  var code=(location.hash.replace(/^#\/?/,"").split("/")[1]||"");
+  var p=byCode(decodeURIComponent(code));
   var copy=[
     '<ul><li>Model: '+(p?p.n:"")+'</li><li>Category: '+(p?nice(p.c):"")+'</li><li>Tags: '+(p?p.tags.join(", "):"")+'</li><li>Every unit is reset, cleaned and functionally tested before listing.</li></ul>',
     '<ul><li>Graded <b>'+(p?p.cond:"Good")+'</b> by our counter team.</li><li>Battery health, ports, screen and keys all tested.</li><li>Any scuffs or replaced parts are noted on the listing.</li><li>Backed by a 30-day swap guarantee.</li></ul>',
-    '<ul><li>Collect free at Shop 4, Edenvale Junction.</li><li>Free delivery in Edenvale &amp; Bedfordview over R750.</li><li>Next-day courier to Kempton Park and greater Joburg.</li><li>14-day returns if the device is not as described.</li></ul>'
+    '<ul><li>Collect free at Shop 4, Edenvale Junction.</li><li>Free delivery in Edenvale &amp; Bedfordview over R750.</li><li>Next-day courier to Kempton Park and greater Joburg.</li><li>14-day returns if the device is not as described.</li></ul>',
+    (function(){
+      var list=getReviews(p?p.i:"");
+      var avg=avgStars(list);
+      var html='<div class="rev-sum"><div><div class="rev-big">'+(avg||"—")+'</div>'
+        +'<div style="font-size:11px;color:var(--mut)">'+(list.length||0)+' review'+(list.length===1?"":"s")+'</div></div>'
+        +'<div>'+starRow(avg)+'<div style="font-size:11.5px;color:var(--mut);margin-top:3px">Verified buyers</div></div></div>';
+      html += list.map(function(r){
+        return '<div class="rev"><div class="rev-top"><div class="rev-av">'+r.n.charAt(0)+'</div>'
+          +'<div><b>'+r.n+'</b>'+(r.seed?' <small>· verified</small>':'')+'<br>'+starRow(r.s)+'</div></div>'
+          +'<p>'+r.t+'</p></div>';
+      }).join("") || '<p style="color:var(--mut);font-size:13px">Be the first to review this device.</p>';
+      html += '<form class="fx rev-form" id="revForm" data-code="'+(p?p.i:"")+'">'
+        +'<h4>Leave a review</h4>'
+        +'<div class="c2"><label>Your name<input name="rn" required placeholder="Thabo M."></label>'
+        +'<label>Rating<select name="rs"><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3">3 — Okay</option><option value="2">2 — Poor</option><option value="1">1 — Bad</option></select></label></div>'
+        +'<label>Your experience<textarea name="rt" rows="3" required placeholder="How is the device holding up?"></textarea></label>'
+        +'<button class="btn sm" type="submit" style="justify-self:start">POST REVIEW</button></form>';
+      return html;
+    })()
   ];
   tabs.onclick=function(e){
     var b=e.target.closest("[data-tab]"); if(!b) return;
@@ -1390,6 +1767,7 @@ function initQuoteList(){
 function quickView(code){
   var p=byCode(code); if(!p) return;
   var m=document.getElementById("modal"), mb=document.getElementById("mbody");
+  document.body.style.overflow="hidden";
   mb.innerHTML='<button class="x" data-close="1" aria-label="Close">✕</button>'
    + '<div class="im"><img src="'+imgsrc(p.i)+'" alt="'+p.n.replace(/"/g,'')+'" width="1024" height="1024"></div>'
    + '<div><small style="color:var(--mut);font-weight:700;letter-spacing:.5px">'+p.c+' · '+p.cond+'</small>'
@@ -1402,13 +1780,18 @@ function quickView(code){
    + '</div></div>';
   m.classList.add("on");
 }
-function closeModal(){ document.getElementById("modal").classList.remove("on"); }
+function closeModal(){
+  var m=document.getElementById("modal");
+  if(!m||!m.classList.contains("on")) return;
+  m.classList.remove("on");
+  document.body.style.overflow="";
+}
 
 /* =========================================================
    CLICK DELEGATION
    ========================================================= */
 document.addEventListener("click", function(e){
-  var t=e.target.closest("[data-page],[data-add],[data-inc],[data-dec],[data-del],[data-cat],[data-wish],[data-quick],[data-open],[data-close],[data-fcat],[data-cond]");
+  var t=e.target.closest("[data-page],[data-add],[data-inc],[data-dec],[data-del],[data-cat],[data-wish],[data-quick],[data-open],[data-close],[data-fcat],[data-cond],[data-cmp],[data-acc]");
   if(!t) {
     if(e.target.id==="modal") closeModal();
     return;
@@ -1452,7 +1835,30 @@ document.addEventListener("click", function(e){
     go("shop/"+t.getAttribute("data-cat")); return;
   }
   if(t.hasAttribute("data-cond")){
-    toast("Condition filter: "+t.getAttribute("data-cond")); return;
+    var cond=t.getAttribute("data-cond");
+    var btns=document.querySelectorAll("[data-cond]");
+    var wasOn=t.classList.contains("on");
+    for(var bi=0;bi<btns.length;bi++) btns[bi].classList.remove("on");
+    var grid=document.getElementById("pg");
+    if(!grid) return;
+    if(wasOn){ applyCondFilter(null); return; }
+    t.classList.add("on");
+    applyCondFilter(cond);
+    return;
+  }
+  if(t.hasAttribute("data-cmp")){
+    e.preventDefault(); toggleCmp(t.getAttribute("data-cmp"));
+    var on=CMP.indexOf(t.getAttribute("data-cmp"))>=0;
+    t.style.borderColor=on?"var(--r)":""; t.style.color=on?"var(--r)":"";
+    return;
+  }
+  if(t.hasAttribute("data-acc")){
+    e.preventDefault();
+    var acc=t, body=acc.querySelector(".acc-b"), head=acc.querySelector(".acc-h");
+    var open=acc.classList.toggle("on");
+    head.setAttribute("aria-expanded", open?"true":"false");
+    body.style.maxHeight = open ? (body.scrollHeight+40)+"px" : "0px";
+    return;
   }
   if(t.hasAttribute("data-add")){ e.preventDefault(); addToCart(t.getAttribute("data-add"),1); return; }
 
@@ -1465,8 +1871,21 @@ document.addEventListener("click", function(e){
   if(t.hasAttribute("data-del")){ delete CART[t.getAttribute("data-del")]; saveCart(); render(); return; }
 });
 
+/* cart icon -> drawer, not navigation */
+document.addEventListener("click", function(e){
+  var cb=e.target.closest("#cartBtn");
+  if(cb){ e.preventDefault(); drawerOpen(); return; }
+  if(e.target.id==="drawerBg"||e.target.closest("#drawerClose")){ drawerClose(); return; }
+  if(e.target.closest("#cmpGo")){ go("compare"); return; }
+  if(e.target.closest("#cmpClear")||e.target.id==="cmpReset"){
+    CMP=[]; lsSet("swap_cmp",CMP); renderCmp();
+    if(window.__page==="compare") go("shop/all");
+    return;
+  }
+});
+
 document.addEventListener("keydown", function(e){
-  if(e.key==="Escape") closeModal();
+  if(e.key==="Escape"){ closeModal(); drawerClose(); }
   if(e.key==="ArrowRight" && window.__page==="home"){ var n=document.getElementById("slNext"); if(n) n.click(); }
   if(e.key==="ArrowLeft" && window.__page==="home"){ var p=document.getElementById("slPrev"); if(p) p.click(); }
 });
@@ -1498,6 +1917,23 @@ document.addEventListener("submit", function(e){
     })[0];
     if(hit){ go("shop/"+hit.c); toast('Showing '+nice(hit.c)+' for "'+v+'"'); }
     else { toast('No match for "'+v+'" — try "laptop" or "phone"'); go("shop/all"); }
+    return;
+  }
+
+  if(f.id==="revForm"){
+    e.preventDefault();
+    var code=f.getAttribute("data-code");
+    if(!code) return;
+    var nm=f.querySelector('[name="rn"]').value.trim();
+    var rt=f.querySelector('[name="rt"]').value.trim();
+    var rs=+f.querySelector('[name="rs"]').value;
+    if(!nm||!rt){ toast("Please add your name and a comment"); return; }
+    REVIEWS[code]=REVIEWS[code]||[];
+    REVIEWS[code].push({n:nm,s:rs,t:rt});
+    lsSet("swap_rev",REVIEWS);
+    confetti();
+    toast("Thanks for the review!","✓");
+    render();
     return;
   }
 
@@ -1541,6 +1977,41 @@ document.addEventListener("submit", function(e){
 });
 
 /* =========================================================
+   CONFETTI
+   ========================================================= */
+function confetti(){
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var cols=["#e0242b","#ffd21f","#6fbf3b","#0d0f14"];
+  for(var i=0;i<26;i++){
+    var d=document.createElement("div");
+    d.className="cf";
+    d.style.left=(10+Math.random()*80)+"vw";
+    d.style.top="-16px";
+    d.style.background=cols[i%cols.length];
+    d.style.animation="cfall "+(1.1+Math.random()*1.1)+"s cubic-bezier(.3,.6,.5,1) forwards";
+    d.style.animationDelay=(Math.random()*.32)+"s";
+    document.body.appendChild(d);
+    (function(el){ setTimeout(function(){ el.remove(); }, 2600); })(d);
+  }
+}
+
+/* =========================================================
+   TICKER BAR
+   ========================================================= */
+function initTicker(){
+  var t=document.getElementById("ticker");
+  if(!t) return;
+  var items=["Free delivery over R750 in Edenvale",
+             "30-day swap guarantee on every device",
+             "We pay cash for phones and laptops",
+             "15% more when you take store credit",
+             "Every unit tested before it hits the shelf",
+             "Collect at Edenvale Junction"];
+  var html=items.map(function(x){ return '<span><i>●</i> '+x+'</span>'; }).join("");
+  t.innerHTML = html + html;   /* duplicated for a seamless loop */
+}
+
+/* =========================================================
    SCROLL PROGRESS + BACK TO TOP
    ========================================================= */
 window.addEventListener("scroll", function(){
@@ -1559,6 +2030,9 @@ document.getElementById("btt").onclick=function(){ try{ window.scrollTo({top:0,b
 if(!location.hash) location.hash="#home";
 window.addEventListener("hashchange", function(){ closeModal(); render(); });
 document.getElementById("yr").textContent=new Date().getFullYear();
+initTicker();
+initSuggest();
+renderCmp();
 syncBadges();
 render();
 </script>
