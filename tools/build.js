@@ -70,3 +70,18 @@ console.log(
   `Inlined ${files.length} images (${kb(bytes)} of base64) into index.html ` +
     `-> ${kb(Buffer.byteLength(html))} total`
 );
+
+/* Refuse to finish if the page references a picture that did not get embedded.
+   A missing image is a runtime 404 — silent in the build, an empty slot on the
+   site. This is what let ten ad banners ship blank. */
+const { execFileSync } = require('child_process');
+try {
+  const out = execFileSync(process.execPath, [path.join(__dirname, 'verify-images.js')], {
+    encoding: 'utf8',
+  });
+  process.stdout.write(out);
+} catch (err) {
+  process.stdout.write(err.stdout || '');
+  process.stderr.write(err.stderr || '');
+  process.exit(1);
+}
