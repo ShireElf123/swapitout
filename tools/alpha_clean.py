@@ -42,33 +42,56 @@ import sys
 import os
 from PIL import Image
 
-# How far below the paper tone luminance must fall before it counts as
-# fully opaque product. 46/255 catches matte black bodies while still
-# keeping faint reflections on glass from punching holes.
-FLOOR = 46
+# Two thresholds, not a single ramp.
+#
+# The first version mapped luminance linearly from paper down to a floor,
+# which meant a laptop body sitting at luminance ~70 on a 255 paper landed at
+# 0.88 alpha — 12% see-through. Every dark product rendered washed-out grey
+# over a tinted plate, and the Dell was bad enough to look broken.
+#
+# Only the thin anti-aliased rim between paper and product needs a gradient.
+# Everything decisively darker than the paper is solid product and must be
+# fully opaque. So: above EDGE_HI -> transparent, below EDGE_LO -> opaque,
+# linear only in the narrow band between.
+EDGE_HI = 10   # how far below paper still counts as background
+EDGE_LO = 44   # how far below paper is definitely product
 
 
 def paper_luma(im):
-    """Median luminance of four corner patches — the studio sweep tone."""
+    """The studio sweep tone.
+
+    NOT sampled from the corners. The committed plates are already cutouts, so
+    the corners are transparent black — sampling them yields 0 and the whole
+    product is then classified as "darker than paper" and erased. The sweep is
+    whatever the brightest cluster of OPAQUE pixels is, which holds whether the
+    source is a raw studio photo or a previous cutout.
+    """
     w, h = im.size
-    s = 34
     px = im.load()
-    vals = []
-    for ox, oy in ((0, 0), (w - s, 0), (0, h - s), (w - s, h - s)):
-        for y in range(oy, oy + s, 3):
-            for x in range(ox, ox + s, 3):
-                r, g, b = px[x, y][:3]
-                vals.append(0.299 * r + 0.587 * g + 0.114 * b)
-    vals.sort()
-    return vals[len(vals) // 2]
+    hist = {}
+    for y in range(0, h, 5):
+        for x in range(0, w, 5):
+            r, g, b, a = px[x, y]
+            if a < 200:          # ignore already-transparent margin
+                continue
+            lum = int(0.299 * r + 0.587 * g + 0.114 * b)
+            hist[lum] = hist.get(lum, 0) + 1
+    if not hist:
+        return 255
+    # the studio sweep dominates the frame, so take the mode of the bright half
+    bright = {k: v for k, v in hist.items() if k >= 200}
+    pool = bright or hist
+    return max(pool.items(), key=lambda kv: kv[1])[0]
 
 
-def clean(path, dst=None, floor=FLOOR, verbose=True):
+def clean(path, dst=None, verbose=True):
     dst = dst or path
     im = Image.open(path).convert("RGBA")
     w, h = im.size
     paper = paper_luma(im)
-    span = max(8.0, paper - floor)
+    hi = paper - EDGE_HI          # >= hi  -> fully transparent
+    lo = paper - EDGE_LO          # <= lo  -> fully opaque
+    band = max(1.0, hi - lo)
 
     px = im.load()
     for y in range(h):
@@ -77,14 +100,12 @@ def clean(path, dst=None, floor=FLOOR, verbose=True):
             if a == 0:
                 continue
             lum = 0.299 * r + 0.587 * g + 0.114 * b
-            # 1 inside the product, 0 on paper
-            k = (paper - lum) / span
-            if k < 0:
-                k = 0.0
-            elif k > 1:
-                k = 1.0
-            # ease the knee so the anti-aliased rim stays smooth
-            k = k * k * (3 - 2 * k)
+            if lum <= lo:
+                k = 1.0                 # solid product: never see-through
+            elif lum >= hi:
+                k = 0.0                 # studio paper
+            else:
+                k = (hi - lum) / band   # thin anti-aliased rim only
             na = int(round(a * k))
             if na == 0:
                 px[x, y] = (r, g, b, 0)
