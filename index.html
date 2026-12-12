@@ -3665,6 +3665,31 @@ main > .w:last-child{margin-bottom:var(--sec-gap)!important}
   display:block!important;
 }
 
+/* -------------------------------------------------------------------
+   ROUND 22 — §F05b: THE "BEST SAVING" PANEL
+   -------------------------------------------------------------------
+   Two things were wrong on the deepest-discount panel:
+
+   1. The line under the product name printed the string "undefined". It read
+      `dealP.sub`, and no record in P has ever had a `sub` field - only the
+      promo banners do. It is now built from cond/stock, which exist.
+   2. The product plate sat in a raw white rectangle: `.deal .shot` sets
+      background:#fff on a 4:3 box around a 1:1 plate, so there was a visible
+      white card with square corners inside the pale panel, and the camera
+      only occupied 60% of that box. The well is now 1:1 like every other
+      product well on the site, with the plate at the standard 94% and a
+      hairline instead of a hard white slab.
+   ------------------------------------------------------------------- */
+.deal .shot{
+  aspect-ratio:1/1!important;
+  background:var(--paper)!important;
+  border:1px solid var(--line-2)!important;
+  border-radius:var(--card-radius)!important;
+  padding:3%!important;
+  box-shadow:none!important;
+}
+.deal .shot img{max-width:94%!important;max-height:94%!important}
+
 </style>
 </head>
 <body>
@@ -4241,7 +4266,10 @@ PAGES.home = function(){
   html += '<section class="w rv"><div class="deal">'
     + '<div><small style="color:var(--r);font-weight:700;letter-spacing:1px">BEST SAVING IN STOCK \u00b7 -'+dealOff+'%</small>'
       + '<h2>'+dealP.n+'</h2>'
-      + '<p style="color:var(--mut)">'+dealP.sub+'</p>'
+      /* dealP.sub does not exist on any product record - it printed the
+         literal string "undefined" under the product name. Build the line
+         from fields that do exist rather than inventing a description. */
+      + '<p style="color:var(--mut)">Grade '+dealP.cond+' \u00b7 '+dealP.stock+' in stock \u00b7 tested before listing</p>'
       + '<div class="deal-save"><b>'+rand(dealP.pr)+'</b><s>'+rand(dealP.was)+'</s>'
         + '<span>You save '+rand(dealSave)+'</span></div>'
       + '<a class="btn" style="margin-top:18px" href="#product/'+dealP.i+'" data-page="product" data-code="'+dealP.i+'">GET THIS DEAL</a></div>'

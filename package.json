@@ -9,7 +9,9 @@
     "dev": "node server.js",
     "verify": "node tools/verify-images.js",
     "audit": "node tools/audit-plates.js",
-    "audit:ads": "node tools/audit-ads.js"
+    "audit:ads": "node tools/audit-ads.js",
+    "audit:images": "node tools/audit-images.js",
+    "audit:all": "node tools/audit-plates.js && node tools/audit-ads.js && node tools/audit-images.js"
   },
   "devDependencies": {
     "sharp": "^0.35.6"
