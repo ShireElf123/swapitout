@@ -153,16 +153,65 @@ end gaps so the loop does not begin mid-word.
 
 ---
 
+## Follow-up commit — category section rebuilt with real artwork
+
+Everything in the table above was already in place; the category block was
+still the weakest thing on the page, so it was rebuilt rather than left at
+"bigger than it was".
+
+**Three separate faults, all fixed**
+
+1. **No per-category artwork existed.** Each tile borrowed the photo of
+   whichever product sorted first in that category — the Laptops tile showed
+   an arbitrary laptop, and the tile changed whenever the catalogue was
+   reordered. Eight purpose-drawn plates now exist (`images/cat-*.webp`,
+   900×900, isolated subject, pure white field, 85–86% fill) in the same
+   style as the product plates, and the build inlines them like any other
+   image.
+2. **Density was wrong.** Eight tiles across a 1256px container is 128px per
+   tile — narrower than a product-card thumbnail, on the widest screen in the
+   audit. That is the literal "small and disproportionate" failure. Now
+   2 / 4 / 4 columns at phone / 640+ / desktop.
+3. **The stage letterboxed every plate.** Stage was 4:3 while all plates are
+   1:1, discarding ~25% of each illustration box. Stage is square now.
+
+| Width | Columns | Tile | Stage | Illustration |
+|---|---|---|---|---|
+| 360 | 2 | 156 | 154 | 136 |
+| 390 | 2 | 171 | 169 | **149** |
+| 430 | 2 | 191 | 187 | 166 |
+| 768 | 4 | 162 | 160 | 141 |
+| 1024 | 4 | 226 | 224 | 197 |
+| 1280 | 4 | 283 | 281 | 247 |
+| 1440 | 4 | 293 | 291 | **256** |
+
+Illustration fill is 88.0% of the stage at every width. Screenshots:
+`audit/round-22-shots/cat-{360,390,430,768,1024,1280,1440,1920}.jpg`.
+
+Re-verified after the change: qa **37/37**, 0px overflow at all widths and
+overlay states, hover shift **0 of 18**, `audit-plates` **18/18**,
+`audit-ads` **6/6**.
+
+---
+
 ## What is still not right, stated plainly
 
-- **The category tiles still use a product photograph as the illustration.**
-  It is now large and correctly proportioned, but a category tile showing one
-  arbitrary unit from that category is a compromise: the Laptops tile shows
-  whichever laptop happens to be first in the catalogue, not a representative
-  image. A proper fix needs per-category artwork, which does not exist in this
-  repo.
+- **F05 is mitigated, not solved.** The `.p .im img` well went 88% → 94%, and
+  the category tiles were rebuilt, but the underlying spread in the *product
+  plate* renderings is inherent: measured product bounding-box geometric mean
+  runs 546px (p13, Xbox) to 852px (p4, Canon) — a **1.56× spread**, 1.71× on
+  sqrt(area). Every plate fills 88% of its *longest* side, which guarantees no
+  crop but says nothing about apparent area, so a 16:5 console reads smaller
+  than a 1:1 camera. Equalising the area was attempted and reverted: it forces
+  wide objects past the 92% longest-side ceiling and tall objects below 84%
+  (5 of 18 plates failed the plate audit), and it requires resizing source
+  photographs, which is prohibited. The honest statement is that the worst
+  case is better than before but the spread is still visible when you put
+  p13 next to p4.
 - **The 2.01 MB of base64 product data is still render-blocking.** Deliberate,
   documented, unchanged.
+- **Section rhythm (F10) has not been re-audited** since Stage 1. The
+  vertical scale is unchanged on paper, but nothing has re-measured it.
 - **Safe-area insets are still only simulated.** They are wired
   (`env(safe-area-inset-*)`) but not verified on hardware.
 - **`p6` retains a slightly overscanned app-tile row** at the bottom of the
