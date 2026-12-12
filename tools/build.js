@@ -103,3 +103,20 @@ try {
     process.exit(1);
   }
 }
+
+/* Same for banners: a photo whose ratio does not match its box is silently
+   cropped by object-fit:cover, which is what made banners look half-shown. */
+try {
+  const out = execFileSync(process.execPath, [path.join(__dirname, 'audit-ads.js')], {
+    encoding: 'utf8',
+  });
+  process.stdout.write(out);
+} catch (err) {
+  if (err.code === 2) {
+    process.stdout.write('audit-ads skipped (sharp not installed)\n');
+  } else {
+    process.stdout.write(err.stdout || '');
+    process.stderr.write(err.stderr || '');
+    process.exit(1);
+  }
+}
