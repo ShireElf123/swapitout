@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * Inlines every image in ./images into index.html as a base64 data URI.
+ * Links every image in ./images into index.html by file path.
  *
- * Why: the site is a single static page. When the images are separate files,
- * one wrong path, a 404 on a subpath, or a hosting/protection layer that
- * blocks sub-resource requests leaves a page full of broken images. With the
- * bytes embedded there are zero image requests, so images cannot fail.
+ * Why: the site is a single static page, and the whole payload used to be
+ * embedded as base64 - 2.53 MB of it, render-blocking and uncacheable. The
+ * files are served from ./images with an immutable cache instead. Missing
+ * files are caught at build time by verify-images.js, so the old argument
+ * for inlining (silent 404s) no longer applies to the risk.
  *
  * Usage:  node tools/build.js
  * Source: index.html (edit this)  ->  writes index.html in place
@@ -34,28 +35,48 @@ if (!html.includes('/*IMG-START*/')) {
 
 const files = fs
   .readdirSync(imgDir)
-  .filter((f) => /^(p\d+|hero\d+|ad\d+)\.(jpe?g|png|webp)$/i.test(f))
+  .filter((f) => /^(p\d+|hero\d+|ad\d+|cat-[a-z]+|bn-[a-z]+)\.(jpe?g|png|webp)$/i.test(f))
   .sort((a, b) => {
     const num = (f) => parseInt(f.replace(/^\D+/, ''), 10);
     const grp = (f) => (f.startsWith('p') ? 0 : 1);
     return grp(a) - grp(b) || num(a) - num(b);
-  });
+  })
+  /* The cat-* plates are generated as .jpg then normalised to .webp, so both
+     sit in ./images under the same key. Keep only the .webp - it is the
+     finished plate, and it is a third of the bytes of the source. */
+  .filter((f) => !(/\.jpe?g$/i.test(f) &&
+    fs.existsSync(path.join(imgDir, f.replace(/\.jpe?g$/i, '.webp')))));
 
 if (!files.length) {
   console.error('No product images found in ./images');
   process.exit(1);
 }
 
+/* ------------------------------------------------------------------
+   FILE REFERENCES, NOT BASE64.
+
+   This build used to inline every image as a data URI, which put 2.53 MB
+   of base64 - a third of it pure encoding overhead - directly in the HTML.
+   That is render-blocking: the browser cannot paint until it has parsed
+   the whole document, and 42 separate base64 images cannot be cached,
+   lazy-loaded, prioritised or served from a CDN.
+
+   The original reason for inlining was that a wrong path would leave a
+   page full of broken images. That risk is now covered better: every key
+   referenced by the page is verified to exist on disk by verify-images.js,
+   and each one that does not is a build failure rather than a silent 404.
+
+   The generated block keeps the same shape - `var IMG = {key: url}` - so
+   no rendering code changes. Point it at ./images/<key>.<ext>, which the
+   host serves with an immutable one-year cache.
+   ------------------------------------------------------------------ */
 const map = {};
 let bytes = 0;
 
 for (const file of files) {
   const key = file.replace(/\.(jpe?g|png|webp)$/i, '');
-  const mime = /\.png$/i.test(file) ? 'image/png' : /\.webp$/i.test(file) ? 'image/webp' : 'image/jpeg';
-  const buf = fs.readFileSync(path.join(imgDir, file));
-  const b64 = buf.toString('base64');
-  map[key] = `data:${mime};base64,${b64}`;
-  bytes += b64.length;
+  map[key] = 'images/' + file;
+  bytes += fs.statSync(path.join(imgDir, file)).size;
 }
 
 const block =
@@ -63,12 +84,24 @@ const block =
 
 html = html.replace(/\/\*IMG-START\*\/[\s\S]*?\/\*IMG-END\*\//, () => block);
 
+/* Preload the one image that is above the fold. Without this the hero
+   photograph is discovered only after the script that renders it has run,
+   which costs an extra round trip on first paint. */
+const heroPreload =
+  '<link rel="preload" as="image" href="images/hero0.webp" fetchpriority="high">';
+html = html.replace(
+  /<link rel="preload" as="image" href="images\/hero0\.webp"[^>]*>\n?/,
+  ''
+);
+html = html.replace('<link rel="preconnect" href="https://fonts.googleapis.com">',
+  heroPreload + '\n<link rel="preconnect" href="https://fonts.googleapis.com">');
+
 fs.writeFileSync(indexFile, html);
 
 const kb = (n) => (n / 1024).toFixed(0) + ' KB';
 console.log(
-  `Inlined ${files.length} images (${kb(bytes)} of base64) into index.html ` +
-    `-> ${kb(Buffer.byteLength(html))} total`
+  `Linked ${files.length} image files (${kb(bytes)} on disk) ` +
+    `-> ${kb(Buffer.byteLength(html))} of HTML`
 );
 
 /* Refuse to finish if the page references a picture that did not get embedded.

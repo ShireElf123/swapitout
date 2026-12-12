@@ -58,8 +58,54 @@ if (!block) {
   process.exit(1);
 }
 const embedded = new Set();
-for (const m of block[1].matchAll(/"([a-z0-9]+)"\s*:\s*"data:image\//gi)) {
+/* A key is satisfied either by an inlined data URI or by a file reference
+   into ./images. Both forms resolve at render time through imgsrc(), so
+   from the page's point of view they are the same contract: the key exists
+   and it points at bytes that are really there. File references are then
+   checked to exist on disk, which is stricter than the base64 form was. */
+const refs = new Map();
+/* The key pattern must allow what build.js actually emits: lowercase ids,
+   digits, and hyphenated names like cat-tvs and bn-cash. An earlier version
+   of this regex used [a-z0-9]+ and silently matched only 32 of the 42 keys,
+   which meant the not-committed check below was inspecting two thirds of the
+   page and passing the rest. */
+for (const m of block[1].matchAll(/"([a-z0-9][a-z0-9-]*)"\s*:\s*"(data:image\/|[^"]*images\/[^"]+)"/gi)) {
   embedded.add(m[1]);
+  if (!m[2].startsWith('data:image/')) refs.set(m[1], m[2]);
+}
+const fsMod = require('fs');
+const pathMod = require('path');
+const broken = [];
+for (const [k, rel] of refs) {
+  if (!fsMod.existsSync(pathMod.join(root, rel))) broken.push(k + ' -> ' + rel);
+}
+if (broken.length) {
+  console.error('verify-images: FAILED — file references point at nothing.');
+  for (const b of broken) console.error('  ' + b);
+  process.exit(1);
+}
+
+/* A file that exists locally but is not committed does not exist on the host,
+   because the host builds from a clean clone. That is precisely how ten ad
+   banners shipped blank once already: on disk, absent from git. When the page
+   referenced images as base64 this could not happen; now that it references
+   files by path it can, so it is checked on every build. */
+let untracked = [];
+try {
+  const { execSync } = require('child_process');
+  const tracked = new Set(
+    execSync('git ls-files images/', { cwd: root })
+      .toString().trim().split('\n').filter(Boolean)
+  );
+  if (tracked.size) untracked = [...refs.values()].filter((r) => !tracked.has(r));
+} catch (e) {
+  /* not a git checkout - nothing to compare against */
+}
+if (untracked.length) {
+  console.error('verify-images: FAILED — referenced images are not committed.');
+  console.error('  These exist locally but would 404 on a clean clone:');
+  for (const u of untracked) console.error('  ' + u);
+  process.exit(1);
 }
 
 /* ---- 3. what exists on disk but was skipped? ---- */
@@ -96,5 +142,5 @@ if (missing.length || skipped.length) {
 }
 
 console.log(
-  `verify-images: OK — ${wanted.size} referenced keys, all ${embedded.size} embedded assets accounted for.`
+  `verify-images: OK — ${wanted.size} referenced keys, all ${embedded.size} resolved (${refs.size} as files, ${embedded.size - refs.size} inline).`
 );
