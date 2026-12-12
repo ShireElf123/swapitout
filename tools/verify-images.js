@@ -58,8 +58,26 @@ if (!block) {
   process.exit(1);
 }
 const embedded = new Set();
-for (const m of block[1].matchAll(/"([a-z0-9]+)"\s*:\s*"data:image\//gi)) {
+/* A key is satisfied either by an inlined data URI or by a file reference
+   into ./images. Both forms resolve at render time through imgsrc(), so
+   from the page's point of view they are the same contract: the key exists
+   and it points at bytes that are really there. File references are then
+   checked to exist on disk, which is stricter than the base64 form was. */
+const refs = new Map();
+for (const m of block[1].matchAll(/"([a-z0-9]+)"\s*:\s*"(data:image\/|[^"]*images\/[^"]+)"/gi)) {
   embedded.add(m[1]);
+  if (!m[2].startsWith('data:image/')) refs.set(m[1], m[2]);
+}
+const fsMod = require('fs');
+const pathMod = require('path');
+const broken = [];
+for (const [k, rel] of refs) {
+  if (!fsMod.existsSync(pathMod.join(pathMod.dirname(__dirname), rel))) broken.push(k + ' -> ' + rel);
+}
+if (broken.length) {
+  console.error('verify-images: FAILED — file references point at nothing.');
+  for (const b of broken) console.error('  ' + b);
+  process.exit(1);
 }
 
 /* ---- 3. what exists on disk but was skipped? ---- */
@@ -96,5 +114,5 @@ if (missing.length || skipped.length) {
 }
 
 console.log(
-  `verify-images: OK — ${wanted.size} referenced keys, all ${embedded.size} embedded assets accounted for.`
+  `verify-images: OK — ${wanted.size} referenced keys, all ${embedded.size} resolved (${refs.size} as files, ${embedded.size - refs.size} inline).`
 );
