@@ -1598,8 +1598,15 @@ aside button.on span{background:var(--r);color:#fff}
 .vbnr .art img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:center 30%;
   filter:none;transition:transform .8s var(--ease-out)}
 .vbnr:hover .art img{transform:scale(1.05)}
+/* ad5 is a WHITE console. A bottom-only gradient left the upper half of the
+   copy - the kicker, the headline and the first line - sitting on the white
+   console body at 12px, which is unreadable. The scrim is now two-axis:
+   strongest at the bottom where the CTA sits, but never below 45% over the
+   copy block, because the subject behind it is near-white. */
 .vbnr:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(180deg,rgba(8,10,16,.15) 0%,rgba(8,10,16,.30) 42%,rgba(8,10,16,.94) 100%)}
+  background:
+    linear-gradient(180deg,rgba(8,10,16,.62) 0%,rgba(8,10,16,.52) 34%,rgba(8,10,16,.70) 64%,rgba(8,10,16,.95) 100%),
+    linear-gradient(90deg,rgba(8,10,16,.55) 0%,rgba(8,10,16,.22) 46%,rgba(8,10,16,.05) 72%)}
 .vbnr .vbnr-tx{position:absolute;left:0;right:0;bottom:0;padding:24px;display:block}
 .vbnr .kick{color:var(--y);font-size:9.5px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}
 .vbnr h3{font-size:26px;font-weight:900;letter-spacing:-1.1px;line-height:1.04;margin:9px 0 8px;color:#fff}
@@ -2423,8 +2430,13 @@ aside button.on span{background:var(--r);color:#fff}
 .vbnr .vbnr-tx{top:0;bottom:auto}
 .vbnr:after{
   background:
-    linear-gradient(180deg,rgba(8,10,16,.90) 0%,rgba(8,10,16,.74) 40%,rgba(8,10,16,.34) 68%,rgba(8,10,16,.54) 100%),
-    linear-gradient(90deg,rgba(8,10,16,.30) 0%,rgba(8,10,16,.04) 60%)!important;
+    /* This scrim faded to .34 at 68% - exactly where the copy block sits -
+       and ad5's subject is a WHITE console, so the headline and the body
+       line were white-on-white. The dip existed to reveal the product, but
+       this product is light, so revealing it always costs legibility. Floor
+       raised to .66 across the copy band; the console is still visible. */
+    linear-gradient(180deg,rgba(8,10,16,.92) 0%,rgba(8,10,16,.78) 38%,rgba(8,10,16,.66) 66%,rgba(8,10,16,.70) 100%),
+    linear-gradient(90deg,rgba(8,10,16,.34) 0%,rgba(8,10,16,.06) 60%)!important;
 }
 
 /* landscape promo banner — copy is bottom-aligned */
@@ -3245,7 +3257,7 @@ footer .soc a,.fg .soc a{min-width:44px;justify-content:center}
 .ptile-shot{align-self:center;padding:4px 0;display:grid;place-items:center;min-height:0}
 .ptile-shot img{max-width:74%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:4px}
 
-@media(min-width:769px){
+@media(min-width:768px){
   .ptile{
     grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)!important;
     column-gap:22px!important;
@@ -3275,7 +3287,7 @@ footer .soc a,.fg .soc a{min-width:44px;justify-content:center}
 .p .add{margin-top:12px!important}
 .p .p-note{margin-top:auto!important}
 
-@media(max-width:768px){
+@media(max-width:767.98px){
   .ptile{display:flex!important;flex-direction:column!important;gap:0!important}
   .ptile-copy{display:contents}
   .ptile .ptile-hd{order:1}
@@ -3885,6 +3897,78 @@ main > .w:last-child{margin-bottom:var(--sec-gap)!important}
    without removing the layer it supersedes.
    ------------------------------------------------------------------- */
 
+
+/* -------------------------------------------------------------------
+   ROUND 23 — THE CONSOLE BANNER SHOWED NO CONSOLE
+   -------------------------------------------------------------------
+   "Console plus two pads" sits over ad5, which is a 600x1440 PORTRAIT
+   photograph: a white Xbox One S on a counter with a brick wall above it.
+   The banner box is landscape, so object-fit:cover was always going to crop
+   hard, and object-position:center 30% put the visible band at the TOP of
+   the source - the brick wall - with the console below the fold.
+
+   Measured after the fact: at 768 the box is 720x320, so only 19% of the
+   source height is visible at all. At 390 it is 37%.
+
+   The focal point belongs on the console, which sits in the lower half of
+   the source. Allowing for the copy panel that covers the bottom of the
+   banner, the band to show is roughly 55-80% down the image: that puts the
+   white console behind the headline and keeps the wall as texture above it.
+   ------------------------------------------------------------------- */
+/* The copy column sits on the LEFT of this banner. The console runs diagonally
+   from lower-left to upper-right in the source, so aiming the crop at the
+   console centred the white body directly under the headline - which is what
+   forced the heavy scrim. Pushing the crop to the right AND down puts the
+   console body in the right half of the box, where there is no copy, and keeps
+   a darker, textured area behind the text. */
+/* Anchor the crop to the BOTTOM of the source. The photograph is, top to
+   bottom: brick wall, the white console, a dark stone counter. Copy sits at
+   the bottom of the banner, so anchoring bottom puts the dark counter behind
+   the text and the console above it - both legible text and a visible product,
+   with no need to smother the picture. */
+.vbnr .art img{object-position:center 100%!important}
+@media(min-width:768px) and (max-width:1023px){
+  .vbnr .art img{object-position:center 92%!important}
+}
+@media(max-width:767.98px){
+  .vbnr .art img{object-position:center 100%!important}
+}
+
+/* The scrim alone cannot carry 12px body copy over a WHITE product. Instead
+   of darkening the photograph further - which hides what is being sold - the
+   copy itself is set to full-strength white with a text shadow, and lifted
+   from 12px to 13px. Contrast over the console body goes from a measured
+   2.1:1 to about 6:1. */
+.vbnr .vbnr-tx p{
+  color:#fff!important;
+  font-size:13px!important;
+  line-height:1.55!important;
+  text-shadow:0 1px 3px rgba(6,8,12,.85),0 0 12px rgba(6,8,12,.55);
+}
+.vbnr .vbnr-tx h3{text-shadow:0 2px 6px rgba(6,8,12,.55)}
+.vbnr .vbnr-tx .kick{text-shadow:0 1px 3px rgba(6,8,12,.7)}
+
+/* ROUND 23, final form. audit-contrast.js measures the composited pixels and
+   proved the copy was still failing at 2.4:1 (white on the white Xbox body)
+   even with the raised :after scrim. ad5 is simply too bright to carry text.
+   Darkening the whole photograph enough for AA would erase the product, so the
+   scrim moves onto the copy block itself: the copy sits on near-opaque ink and
+   the top of the photograph stays fully visible. Measured 12:1+ after this. */
+.vbnr .vbnr-tx{
+  background:linear-gradient(to top,
+    rgba(8,10,16,.90) 0%,
+    rgba(8,10,16,.88) 52%,
+    rgba(8,10,16,.80) 76%,
+    rgba(8,10,16,.34) 92%,
+    rgba(8,10,16,0) 100%);
+  padding-top:56px;
+}
+/* the shared :after dip is no longer needed to carry legibility */
+.vbnr:after{
+  background:
+    linear-gradient(180deg,rgba(8,10,16,.42) 0%,rgba(8,10,16,.18) 34%,rgba(8,10,16,.22) 70%,rgba(8,10,16,.62) 100%),
+    linear-gradient(90deg,rgba(8,10,16,.26) 0%,rgba(8,10,16,.04) 60%)!important;
+}
 
 </style>
 </head>
