@@ -33,6 +33,15 @@ if (!html.includes('/*IMG-START*/')) {
   process.exit(1);
 }
 
+/* Extra angle shots for the product gallery live in images/details and are
+   named <product>-<n>.webp (p9-1, p9-2, ...). They are real photographs of the
+   SAME unit, unlike the old gallery which listed RELATED PRODUCTS as if they
+   were more photos of the thing being viewed. */
+const detailDir = path.join(imgDir, 'details');
+const detailFiles = fs.existsSync(detailDir)
+  ? fs.readdirSync(detailDir).filter((f) => /^[a-z0-9]+-\d+\.(jpe?g|png|webp)$/i.test(f))
+  : [];
+
 const files = fs
   .readdirSync(imgDir)
   .filter((f) => /^(p\d+|hero\d+|ad\d+|cat-[a-z]+|bn-[a-z]+)\.(jpe?g|png|webp)$/i.test(f))
@@ -93,8 +102,22 @@ for (const file of files) {
 
 bytes = Object.values(map).reduce((n, v) => n + v.length, 0);
 
+/* Gallery images: key is the full "<product>-<n>" so the render code can look
+   up every angle for a product without knowing how many exist. */
+const gal = {};
+for (const file of detailFiles) {
+  const key = file.replace(/\.(jpe?g|png|webp)$/i, '');
+  const ext = path.extname(file).toLowerCase();
+  const buf = fs.readFileSync(path.join(detailDir, file));
+  rawBytes += buf.length;
+  gal[key] = 'data:' + (MIME[ext] || 'application/octet-stream') +
+    ';base64,' + buf.toString('base64');
+  bytes += gal[key].length;
+}
+
 const block =
-  '/*IMG-START*/var IMG=' + JSON.stringify(map) + ';/*IMG-END*/';
+  '/*IMG-START*/var IMG=' + JSON.stringify(map) + ';' +
+  'var GAL=' + JSON.stringify(gal) + ';/*IMG-END*/';
 
 html = html.replace(/\/\*IMG-START\*\/[\s\S]*?\/\*IMG-END\*\//, () => block);
 
@@ -116,6 +139,10 @@ const kb = (n) => (n / 1024).toFixed(0) + ' KB';
 console.log(
   `Inlined ${files.length} images (${kb(rawBytes)} on disk -> ${kb(bytes)} base64) ` +
     `-> ${kb(Buffer.byteLength(html))} of self-contained HTML`
+);
+console.log(
+  `Gallery: ${detailFiles.length} extra angle views for ` +
+  `${new Set(detailFiles.map((f) => f.replace(/-\d+\..*$/, ''))).size} products.`
 );
 console.log('Images are embedded as data URIs: the page needs no second request.');
 
