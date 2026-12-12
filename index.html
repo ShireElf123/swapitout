@@ -3623,6 +3623,48 @@ main > .w{padding-top:0!important;padding-bottom:0!important}
 main > .w:not(:first-child){margin-top:var(--sec-gap)!important}
 main > .w:last-child{margin-bottom:var(--sec-gap)!important}
 
+/* -------------------------------------------------------------------
+   ROUND 22 — §F03b: THE CLEARANCE STRIP HAD NO PHOTOGRAPH
+   -------------------------------------------------------------------
+   The "Accessories at silly money" strip rendered as a bare grey gradient
+   behind its copy. The image was there, decoded, 2360x400 - it was in a
+   238x470 box, so object-fit:cover kept a 238px vertical slice of it and
+   the scrim covered the rest. On a 1440 screen the photo therefore covered
+   52% of its own banner, on an aspect ratio 7.39:1.
+
+   Cause: `.ph` is ALSO the class on the hero's phone mockup, which is
+   `position:absolute;left:50%;width:238px;height:470px;margin-left:-119px`.
+   `.rad .ph{position:absolute;inset:0}` set the insets but never cleared
+   the width, height or negative margin, and explicit width/height beat
+   inset for a non-replaced absolutely positioned element. So every banner
+   that reused `.ph` inherited the phone mockup's geometry.
+
+   This block resets the geometry rather than re-declaring the inset, and
+   strips the mockup chrome (radius, padding, shadow, dark background) that
+   a photographic layer must not have.
+   ------------------------------------------------------------------- */
+.rad .ph{
+  inset:0!important;
+  left:0!important;top:0!important;right:0!important;bottom:0!important;
+  width:auto!important;height:auto!important;
+  margin:0!important;
+  padding:0!important;
+  border-radius:0!important;
+  background:none!important;
+  box-shadow:none!important;
+}
+/* Cover is deliberate here: the banner is 7.39:1 and its source is 5.9:1,
+   so a contain would letterbox. The crop window is bounded by the source
+   having the accessories to the RIGHT of frame, which is the half the
+   scrim leaves legible. Position 100% keeps that half in view instead of
+   centring on the empty left third. */
+.rad .ph img{
+  width:100%!important;height:100%!important;
+  object-fit:cover!important;
+  object-position:78% 50%!important;
+  display:block!important;
+}
+
 </style>
 </head>
 <body>
