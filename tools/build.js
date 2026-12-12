@@ -85,3 +85,21 @@ try {
   process.stderr.write(err.stderr || '');
   process.exit(1);
 }
+
+/* And refuse to finish if a product plate has drifted out of spec: wrong
+   visual weight, touching the frame, or leftover alpha. Those are the three
+   defects that kept coming back, and each one is measurable. */
+try {
+  const out = execFileSync(process.execPath, [path.join(__dirname, 'audit-plates.js')], {
+    encoding: 'utf8',
+  });
+  process.stdout.write(out);
+} catch (err) {
+  if (err.code === 2) {
+    process.stdout.write('audit-plates skipped (sharp not installed when not needed)\n');
+  } else {
+    process.stdout.write(err.stdout || '');
+    process.stderr.write(err.stderr || '');
+    process.exit(1);
+  }
+}
