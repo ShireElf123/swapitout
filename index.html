@@ -28,6 +28,18 @@
   --glow-y:0 10px 30px -8px rgba(255,210,31,.45);
   /* geometry */
   --r-xs:3px;--r-sm:5px;--r-md:8px;--r-lg:12px;--r-xl:18px;
+  /* ---- layout system -------------------------------------------------
+     One container, one gutter scale, one gap scale, one radius scale.
+     The redesign brief asks for a boxed ~1200-1320 measure with 16/24/32
+     gutters and 24-30 gaps; those numbers live here and nowhere else, so
+     a change of measure is one edit rather than a hunt through 57
+     media queries. --shell is the OUTER box: content = shell - 2*gutter.
+     ---------------------------------------------------------------- */
+  --shell:1320px;
+  --gutter:16px;
+  --gap:16px;
+  --card-radius:5px;
+  --hair:1px solid var(--line);
   --ease:cubic-bezier(.22,.8,.2,1);--ease-out:cubic-bezier(.16,1,.3,1);
   /* Light theme is the design. Dark mode is deliberately disabled so the
      storefront never flips to a dark palette when the OS is set to dark. */
@@ -46,7 +58,10 @@ a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 ul{list-style:none}
 img{display:block;max-width:100%}
-.w{max-width:1280px;margin:0 auto;padding:0 24px}
+/* The page measure. --shell is the outer box (content = shell - 2*gutter);
+   1320 at 1440+ gives a 1272 content measure, inside the brief's 1200-1320
+   band, and the 24px gutter there matches the 16/24/24-32 scale. */
+.w{max-width:var(--shell);margin:0 auto;padding:0 var(--gutter)}
 
 /* ============ REVEAL ANIMATION ============ */
 .rv{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
@@ -181,7 +196,7 @@ nav a.active:after{transform:none}
 .sc.c .sub{color:#9aa3b2;opacity:1}
 
 /* mobile: photo becomes a top band, copy sits below on solid ground */
-@media(max-width:1000px){
+@media(max-width:1024px){
   .hero{grid-template-columns:1fr}
   .sl{min-height:0}
   .s{position:relative;display:none}
@@ -208,7 +223,7 @@ nav a.active:after{transform:none}
   .side{grid-template-columns:1fr 1fr;grid-template-rows:auto}
   .side .sc:last-child{grid-column:1/-1}
 }
-@media(max-width:600px){
+@media(max-width:768px){
   .sl{border-radius:4px}
   .s .bg{height:220px}
   .s .in{padding:18px 18px 58px}
@@ -242,7 +257,7 @@ h1.pt{font-size:26px;margin-bottom:16px;letter-spacing:-.5px;line-height:1.15}
 .cat:hover svg{transform:scale(1.1) rotate(-4deg)}
 
 /* ============ PRODUCT CARD ============ */
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.grid{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden}
 .p{background:var(--bg);padding:14px;position:relative;transition:box-shadow .3s,transform .3s var(--ease);display:flex;flex-direction:column}
 .p:hover{box-shadow:0 18px 40px rgba(0,0,0,.15);transform:translateY(-3px);z-index:2}
 .p .im{position:relative;aspect-ratio:1/1;background:#fff;border-radius:3px;overflow:hidden;margin:6px 0 10px}
@@ -605,7 +620,7 @@ nav a:hover:after{animation:shimmer 1.1s linear infinite}
 .stats b span{color:var(--r)}
 .stats small{display:block;margin-top:6px;font-size:10.5px;letter-spacing:1.4px;color:var(--mut);
   text-transform:uppercase;font-weight:600}
-@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){.stats{grid-template-columns:1fr 1fr}}
 /* testimonial */
 .quote{border-left:2px solid var(--r);padding:6px 0 6px 26px;max-width:720px}
 .quote p{font-size:19px;line-height:1.6;letter-spacing:-.4px;color:var(--ink);font-weight:300}
@@ -614,7 +629,7 @@ nav a:hover:after{animation:shimmer 1.1s linear infinite}
 
 /* ============ CAROUSEL RAIL (scroll-snap + arrow buttons) ============ */
 .rail-wrap{position:relative}
-@media(max-width:700px){
+@media(max-width:768px){
   .rail-wrap .arrs{position:static!important;justify-content:flex-end;margin-bottom:10px}
   .rail .p{flex:0 0 62%;min-width:0}
 }
@@ -652,8 +667,8 @@ nav a:hover:after{animation:shimmer 1.1s linear infinite}
 .feat svg{width:26px;height:26px;flex:0 0 auto;color:var(--r)}
 .feat b{display:block;font-size:13px;margin-bottom:2px;letter-spacing:-.2px}
 .feat span{font-size:12px;color:var(--mut);line-height:1.45}
-@media(max-width:820px){.feat{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){.feat{grid-template-columns:1fr}}
+@media(max-width:1024px){.feat{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){.feat{grid-template-columns:1fr}}
 
 /* ============ SKELETON LOADING ============ */
 /* The reference had a shimmer skeleton; ours had the keyframes but never used
@@ -778,8 +793,8 @@ nav a:hover:after{animation:shimmer 1.1s linear infinite}
   .ticker div,.dline,.fu{animation:none!important}
 }
 
-@media(max-width:1080px){.grid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:960px){
+
+@media(max-width:1024px){
   .hero{grid-template-columns:1fr}
   .sl{min-height:430px}
   .s{grid-template-columns:1fr;padding:0 30px;align-content:center}
@@ -800,7 +815,7 @@ nav a:hover:after{animation:shimmer 1.1s linear infinite}
   .srch{order:3;flex:1 1 100%;max-width:none}
   .ic a .t{display:none}
 }
-@media(max-width:600px){
+@media(max-width:768px){
   .w{padding:0 14px}
   .sl{min-height:390px}
   .s{padding:0 20px}
@@ -809,7 +824,6 @@ nav a:hover:after{animation:shimmer 1.1s linear infinite}
   .dots{left:20px;bottom:16px}
   .ar{display:none}
   .cats{grid-template-columns:1fr}
-  .grid{grid-template-columns:1fr 1fr}
   .p{padding:10px}
   .p h3{font-size:12px}
   .c2{grid-template-columns:1fr}
@@ -895,8 +909,10 @@ nav a:hover:after{animation:shimmer 1.1s linear infinite}
 /* ---- full-bleed content: the fixed .w gutter is the only thing
    keeping the layout boxed. Let the page breathe edge to edge and
    use generous internal padding instead. ---- */
-:root{--gutter:clamp(18px,4.2vw,64px)}
-.w{max-width:none;padding-left:var(--gutter);padding-right:var(--gutter)}
+/* Full-bleed is for BANDS only (ticker, category bar, hero plate). The
+   content shell keeps its measure at every width; only the gutter grows,
+   and on three fixed steps rather than a continuous clamp, so the left
+   edge lands on the same x at 768, 1024 and 1440. */
 
 /* ---- section rhythm: more air, premium spacing scale ---- */
 section.w{padding-top:clamp(38px,4.4vw,74px)}
@@ -905,7 +921,7 @@ section.w{padding-top:clamp(38px,4.4vw,74px)}
 .sh p{font-size:13.5px;max-width:60ch;line-height:1.62}
 
 /* ---- shop grid: card-based with gutters, not a 1px mesh ---- */
-.grid{grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:clamp(14px,1.5vw,22px);
+
   background:none;border:0;border-radius:0;overflow:visible}
 .p{border-radius:var(--r-sm);border:1px solid var(--line-2);
   box-shadow:var(--sh-xs);padding:16px;transition:box-shadow .38s var(--ease-out),transform .38s var(--ease-out),border-color .38s}
@@ -1034,8 +1050,8 @@ section.w{padding-top:clamp(38px,4.4vw,74px)}
 .crumb{font-size:11.5px;letter-spacing:.02em;padding:18px 0 12px}
 .crumb a{transition:color .2s}
 
-@media(max-width:900px){
-  .grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+@media(max-width:1024px){
+  
   .p{padding:11px}
   .p h3{font-size:12px}
   .grid.list .p{grid-template-columns:112px 1fr;gap:13px;padding:12px}
@@ -1062,7 +1078,7 @@ section.w{padding-top:clamp(38px,4.4vw,74px)}
 .pd .row{gap:9px;margin:20px 0}
 .pd .row .btn{flex:0 1 auto}
 .pd .meta-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-@media(max-width:900px){.im.big{height:330px;padding:20px}}
+@media(max-width:1024px){.im.big{height:330px;padding:20px}}
 
 /* ---- shop sidebar as a real filter panel ---- */
 .shop aside{position:sticky;top:78px;align-self:start}
@@ -1091,7 +1107,7 @@ aside button.on span{background:var(--r);color:#fff}
      * the filter sidebar scrolling sideways INSIDE the page
      * a two-column detail grid crushed into a 360px viewport
    ========================================================= */
-@media(max-width:960px){
+@media(max-width:1024px){
   /* product detail: one column, plate proportional to the screen */
   .pd{grid-template-columns:1fr;gap:22px}
   .pd > div:first-child{order:-1}
@@ -1101,7 +1117,7 @@ aside button.on span{background:var(--r);color:#fff}
   .shop aside .sfac fieldset{min-width:0;margin:0 0 16px}
   .shop aside .sm3{margin-top:4px}
 }
-@media(max-width:600px){
+@media(max-width:768px){
   /* plate height tracks the viewport instead of a fixed 460px */
   .im.big{height:auto;aspect-ratio:1/1;max-height:64vh;padding:18px;border-radius:var(--r-sm)}
   .im.big img{max-width:92%;max-height:92%}
@@ -1119,7 +1135,7 @@ aside button.on span{background:var(--r);color:#fff}
   .fchips::-webkit-scrollbar{display:none}
   .fchip{flex:0 0 auto}
   /* side-by-side cards keep breathing room on small screens */
-  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  
   .p{padding:10px;border-radius:var(--r-xs)}
   .p h3{font-size:11.5px;line-height:1.35}
   .p .pr{font-size:14px}
@@ -1179,7 +1195,7 @@ aside button.on span{background:var(--r);color:#fff}
      * the ticker, info strip and category row scroll away normally
    Desktop keeps its full header, which is the correct trade-off there.
    ========================================================= */
-@media(max-width:900px){
+@media(max-width:1024px){
   header{position:sticky;top:0;z-index:60;
     transform:translateY(0);
     /* composited only: never animate height, top, margin or padding here —
@@ -1231,7 +1247,7 @@ aside button.on span{background:var(--r);color:#fff}
   /* scroll margin so anchor jumps clear the compact bar */
   html{scroll-padding-top:64px}
 }
-@media(min-width:901px){
+@media(min-width:1025px){
   .sqbtn,.mbtn,.ssheet{display:none}
 }
 
@@ -1267,11 +1283,11 @@ aside button.on span{background:var(--r);color:#fff}
 .sc i{font-size:10px;letter-spacing:1px}
 .sc .sub{font-size:11px}
 
-@media(max-width:1100px){
+@media(max-width:1280px){
   .hero{grid-template-columns:minmax(0,1fr);padding:0}
   .side{display:none}
 }
-@media(max-width:900px){
+@media(max-width:1024px){
   .hero{padding:0}
   .sl{border-radius:0;min-height:0}
 }
@@ -1338,7 +1354,7 @@ aside button.on span{background:var(--r);color:#fff}
 .bnr:hover .pd-art img{transform:translateY(-6px) scale(1.04)}
 
 /* ---------- 2. AD TILE INSIDE A PRODUCT GRID ---------- */
-.mix{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.4vw,20px);
+.mix{display:grid;gap:clamp(12px,1.4vw,20px);
   grid-auto-flow:dense}
 /* The ad occupies a 2x2 cell block. Only one row is spanned here on
    purpose: a card is ~420px tall, so two rows would make the ad taller
@@ -1426,16 +1442,11 @@ aside button.on span{background:var(--r);color:#fff}
 /* --y is #ffd21f, which all but disappears at 9.5px on white; deep amber keeps
    the star row legible without breaking the palette */
 /* denser meshes at breakpoints */
-@media(min-width:1280px){
-  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .mix{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-@media(min-width:1600px){
-  .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
-}
+
+
 
 /* ---------- responsive ---------- */
-@media(max-width:1100px){
+@media(max-width:1280px){
   .sgrid{grid-template-columns:1fr}
   .vbnr{min-height:auto}
   .vbnr .art{max-height:190px;overflow:visible}
@@ -1443,13 +1454,13 @@ aside button.on span{background:var(--r);color:#fff}
   .trio{grid-template-columns:1fr 1fr}
   .trio .bnr:last-child{grid-column:1/-1}
 }
-@media(max-width:900px){
-  .mix{grid-template-columns:repeat(2,1fr)}
+@media(max-width:1024px){
+
   .ad{grid-column:span 2;grid-row:auto;min-height:230px}
   .ad .pj{width:52%;right:-4%;top:-6%}
   .ad p{max-width:100%}
 }
-@media(max-width:640px){
+@media(max-width:768px){
   .trio{grid-template-columns:1fr}
   .trio .bnr:last-child{grid-column:auto}
   .bnr{min-height:180px}
@@ -1540,12 +1551,12 @@ aside button.on span{background:var(--r);color:#fff}
   color:#0d0f14;padding:12px 18px;border-radius:3px;font-size:10.5px;font-weight:800;letter-spacing:.9px}
 .vbnr:before{display:none}
 
-@media(max-width:900px){
+@media(max-width:1024px){
   .ad{grid-row:span 1;min-height:220px}
   .rad .ad-tx{max-width:100%}
   .rad{min-height:200px}
 }
-@media(max-width:640px){
+@media(max-width:768px){
   .bnr{min-height:200px}
   .vbnr{min-height:320px}
   .vbnr .art img{object-position:center 22%}
@@ -1623,7 +1634,7 @@ aside button.on span{background:var(--r);color:#fff}
 .pd-ask b{display:block;font-size:11.5px}
 .pd-ask small{font-size:10.5px;color:var(--mut)}
 .pd-ask a{font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--r);white-space:nowrap}
-@media(max-width:900px){
+@media(max-width:1024px){
   .pd-wrap{grid-template-columns:1fr;gap:20px}
   .pd-gal{position:static}
   .pd-act .btn{font-size:11.5px}
@@ -1647,12 +1658,12 @@ aside button.on span{background:var(--r);color:#fff}
    ========================================================= */
 
 /* ---- 1. white plate, no grey box ---- */
-.p .im{background:#fff!important;border-radius:0!important;margin:2px 0 12px!important}
+.p .im{background:#fff!important;border-radius:4px!important;margin:2px 0 12px!important}
 .p .im:before{display:none!important}          /* no contact-shadow blob */
 .p .im img{filter:none!important;max-width:92%;max-height:92%!important}
 
 /* the card itself: hairline, no lift — reference cards do not tilt */
-.p{border-radius:0!important;box-shadow:none!important;border:1px solid var(--line-2)!important;
+.p{border-radius:var(--card-radius)!important;box-shadow:none!important;border:1px solid var(--line-2)!important;
    background:#fff!important;padding:16px!important}
 .p:hover{box-shadow:var(--sh-md)!important;transform:none!important;border-color:var(--line)!important}
 
@@ -1697,8 +1708,8 @@ aside button.on span{background:var(--r);color:#fff}
 
 /* ---- 7. mobile: the reference collapses to 2-up cards at phone width
           with the image on a white field; never 1-up ---- */
-@media(max-width:760px){
-  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:10px!important}
+@media(max-width:768px){
+
   .p{padding:11px!important}
   .p h3{font-size:12px!important;min-height:3.4em;-webkit-line-clamp:3}
   .p .pr{font-size:14px!important}
@@ -1712,13 +1723,13 @@ aside button.on span{background:var(--r);color:#fff}
   .trio{grid-template-columns:1fr!important;gap:10px!important}
   .rail .p{flex:0 0 46%!important;min-width:0!important}
   .sgrid{grid-template-columns:1fr!important}
-  .mix{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:10px!important}
+
   .brands{font-size:14px!important;gap:18px!important;padding:18px 0!important}
   .feat{grid-template-columns:1fr 1fr!important}
   section{padding:22px 0!important}
 }
-@media(max-width:420px){
-  .grid,.mix{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}
+@media(max-width:480px){
+
   .p .add{font-size:8.5px!important}
 }
 
@@ -1735,7 +1746,7 @@ aside button.on span{background:var(--r);color:#fff}
 .cr-i svg{width:26px;height:26px;color:var(--ink)}
 .cr b{font-size:11.5px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
 .cr small{font-size:9.5px;color:var(--mut-2);letter-spacing:.02em}
-@media(max-width:900px){
+@media(max-width:1024px){
   .catrail{padding:12px 0 2px}
   .catrail-in{grid-template-columns:repeat(4,1fr);gap:4px;padding:10px 6px}
   .cr-i{width:48px;height:48px}
@@ -1762,7 +1773,7 @@ aside button.on span{background:var(--r);color:#fff}
 .ptile-go{font-size:9.5px;font-weight:800;letter-spacing:.1em;color:#fff;
   border-top:1px solid rgba(255,255,255,.15);padding-top:10px;display:block}
 .ptile-go:after{content:" \203A"}
-@media(max-width:760px){
+@media(max-width:768px){
   .ptile{padding:11px;gap:8px}
   .ptile-hd h3{font-size:11.5px}
   .ptile-pr{font-size:15px}
@@ -1790,7 +1801,7 @@ aside button.on span{background:var(--r);color:#fff}
   .p .act{display:none!important}
   .p:hover{transform:none!important;box-shadow:none!important}
 }
-@media(max-width:900px){
+@media(max-width:1024px){
   .p .act{display:none!important}
 }
 
@@ -1799,7 +1810,7 @@ aside button.on span{background:var(--r);color:#fff}
       flex:1 so it shrank to its content and the two columns touched. */
 .feat div>div{flex:1 1 auto;min-width:0}
 .feat b{line-height:1.3!important}
-@media(max-width:760px){
+@media(max-width:768px){
   .feat div{padding:15px 13px!important;gap:10px!important}
   .feat svg{width:21px!important;height:21px!important}
   .feat b{font-size:11.5px!important}
@@ -1817,7 +1828,7 @@ aside button.on span{background:var(--r);color:#fff}
 /* 5. SECTION HEADINGS WERE BEING EATEN BY THE STICKY HEADER.
       The .sh block needs clearance so its eyebrow/title is not under the bar. */
 .sh{margin-bottom:14px!important}
-@media(max-width:900px){
+@media(max-width:1024px){
   .sh{padding-top:4px}
   .sh h2{font-size:18px!important;line-height:1.2!important}
   .sh .kick{margin-bottom:5px!important}
@@ -1826,7 +1837,7 @@ aside button.on span{background:var(--r);color:#fff}
 /* 6. CATEGORY NAV COLLIDED WHEN IT WRAPPED.
       `nav .w` is a flex row with gap 0 on mobile and `nav a` has horizontal
       padding 0, so every label ran together. */
-@media(max-width:900px){
+@media(max-width:1024px){
   nav .w{gap:22px!important;padding:0 var(--gutter)!important}
   nav a,nav button{padding:11px 0!important;font-size:12.5px!important;white-space:nowrap}
 }
@@ -1843,7 +1854,7 @@ aside button.on span{background:var(--r);color:#fff}
       The grid was never actually collapsing to one column — `.shop` had a
       later `grid-template-columns:1fr` but `aside` was still a 2-column
       grid of fieldsets next to an empty second column. Stack cleanly. */
-@media(max-width:900px){
+@media(max-width:1024px){
   .shop{grid-template-columns:1fr!important;gap:0!important}
   .shop>div{min-width:0}
   .shop aside{display:block!important;overflow:visible!important;position:static!important;margin-bottom:6px}
@@ -1853,19 +1864,19 @@ aside button.on span{background:var(--r);color:#fff}
   .shop aside .sm3{margin-top:12px!important}
 }
 /* a filter panel that is all empty space is worse than no panel */
-@media(max-width:560px){
+@media(max-width:768px){
   .shop aside .sfac{grid-template-columns:1fr!important}
   .shop aside .sfac fieldset:first-child{margin-bottom:10px!important}
 }
 
 /* 9. THE "BACK TO TOP" BUTTON SAT ON TOP OF PRODUCT CARDS.
       Moved clear of the card action and shrunk on touch. */
-@media(max-width:900px){
+@media(max-width:1024px){
   #btt,.btt{right:14px!important;bottom:78px!important;width:42px!important;height:42px!important}
 }
 
 /* the section head must stay one row on a phone: heading left, link right */
-@media(max-width:900px){
+@media(max-width:1024px){
   .sh{display:flex!important;flex-wrap:nowrap!important;align-items:flex-end!important;gap:12px!important}
   .sh>div{min-width:0;flex:1 1 auto}
   .sh>a{flex:0 0 auto;white-space:nowrap}
@@ -1948,7 +1959,7 @@ aside button.on span{background:var(--r);color:#fff}
 /* the count badge sat on top of the icon in the old absolute corner */
 .cat .n{ display:none!important }
 
-@media(max-width:900px){
+@media(max-width:1024px){
   .cats{ grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important }
   /* Eight categories into a three-across grid leaves two empty cells in the
      last row, which reads as a broken grid. The last two tiles span a cell
@@ -1963,7 +1974,7 @@ aside button.on span{background:var(--r);color:#fff}
     -webkit-box-orient:vertical!important;overflow:hidden!important;
     min-height:2.6em!important }
 }
-@media(max-width:380px){
+@media(max-width:480px){
   .cat .ci{ width:56px!important;height:56px!important }
   .cat .tx b{ font-size:11px!important }
 }
@@ -2012,7 +2023,7 @@ aside button.on span{background:var(--r);color:#fff}
 .sh p{ font-size:12.5px!important;color:var(--mut)!important;margin:5px 0 0!important }
 
 /* ---------- PHONE: THE CARD STOPS BEING A POSTER ---------- */
-@media(max-width:900px){
+@media(max-width:1024px){
   .p{ padding:10px 10px 11px!important }
   .p h3{ font-size:12.5px!important;min-height:2.7em!important }
   .p .pr{ font-size:15px!important }
@@ -2052,7 +2063,8 @@ aside button.on span{background:var(--r);color:#fff}
    Only the shell is constrained. Full-bleed bands (ticker, category
    bar, hero background) are separate elements and still run edge to
    edge; the hero and banners are not narrowed. */
-.w{max-width:1480px}
+/* The 1480px cap from the previous round is retired here: the shell now
+   lives in --shell (1320px), set once in :root. */
 
 /* ---------- 2. Desktop grid: one deliberate column count ----------
    4-up from 1080px upward, at every width. 4 x ~321px is close to the
@@ -2062,10 +2074,7 @@ aside button.on span{background:var(--r);color:#fff}
    Below 1080px nothing changes: the existing 3-column (<=1080px),
    2-column (<=900px) and side-by-side (<=760px) rules still apply, and
    the <=600px pair still comes last. */
-@media(min-width:1080px){
-  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .mix{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
+
 
 /* ---------- 3. Product card: a calmer, more balanced composition ---
    Nothing here changes the photography or the product scale. The plates
@@ -2124,7 +2133,7 @@ aside button.on span{background:var(--r);color:#fff}
 
 /* a hair more air between the image well and the copy on desktop, so the
    card reads as photo-then-information rather than one dense block */
-@media(min-width:1080px){
+@media(min-width:1281px){
   .p h3{font-size:13.5px;line-height:1.4}
   .p .pr{font-size:17px}
   .p .add{margin-top:10px}
@@ -2150,7 +2159,7 @@ aside button.on span{background:var(--r);color:#fff}
    -------------------------------------------------------------------
    Measured before: at 390px every section heading started at x=0 and
    ran back to x=390 — flush against both screen edges. The cause was
-   `@media(max-width:760px){section{padding:22px 0!important}}`. A bare
+   `@media(max-width:768px){section{padding:22px 0!important}}`. A bare
    `section` element selector beats the `.w` class that carries the
    gutter, and `!important` beat it again, so the 18-64px gutter was
    stripped off every top-level section on every phone and tablet.
@@ -2161,7 +2170,7 @@ aside button.on span{background:var(--r);color:#fff}
    put the horizontal gutter back on the class that owns it.
    =================================================================== */
 
-@media(max-width:760px){
+@media(max-width:768px){
   /* vertical rhythm only — the previous rule also zeroed the sides, which
      silently removed the page gutter on every phone */
   section{padding:22px 0!important}
@@ -2182,7 +2191,7 @@ aside button.on span{background:var(--r);color:#fff}
      is the one control that must survive — it is how the site is navigated
      — so the search trigger stands down; search stays reachable from the
      menu sheet and from the shop page. */
-  @media(max-width:380px){
+  @media(max-width:480px){
     .sqbtn{display:none}
     .mbtn{order:5}
   }
@@ -2227,7 +2236,7 @@ aside button.on span{background:var(--r);color:#fff}
   .cats .ci{width:44px;height:44px}
 }
 
-@media(max-width:360px){
+@media(max-width:480px){
   .cats b{font-size:11.5px}
   .cats .ci{width:40px;height:40px}
   /* 320px still needs ~6px back before the menu button fits on the row */
@@ -2239,7 +2248,7 @@ aside button.on span{background:var(--r);color:#fff}
      per row on the smallest phones, which is the opposite of a shop. A
      136px minimum with an 8px gutter keeps two columns and still leaves
      the card 138px wide, comfortably above the reference's own cards. */
-  .grid,.mix{gap:8px!important;grid-template-columns:repeat(auto-fill,minmax(136px,1fr))!important}
+
   .p{padding:9px!important}
   .p h3{font-size:11.5px!important}
   /* at this width the CTA label wraps onto a second line, which pushed the
@@ -2256,7 +2265,7 @@ aside button.on span{background:var(--r);color:#fff}
    moves above it while the bar is showing. `.cmp-bar.on` is the only
    state in which the bar occupies space. */
 .cmp-bar.on ~ .ts{bottom:96px}
-@media(max-width:760px){
+@media(max-width:768px){
   .cmp-bar.on{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
   .cmp-bar.on ~ .ts{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
   .btt{right:14px!important;bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
@@ -2280,7 +2289,7 @@ aside button.on span{background:var(--r);color:#fff}
    with no grouping. Keep 22px but let the section heading own a little
    more space below it, so heading-to-content is tighter than
    section-to-section and the page groups properly. */
-@media(max-width:760px){
+@media(max-width:768px){
   .sh{padding-top:2px;padding-bottom:8px}
   .sh h2{font-size:clamp(19px,5.4vw,23px);line-height:1.2}
   .sh p{font-size:12.5px;line-height:1.45;margin-top:5px}
@@ -2332,7 +2341,7 @@ aside button.on span{background:var(--r);color:#fff}
 }
 /* on phones the copy runs the full width of the strip, so a left-to-right
    scrim cannot protect it — go vertical, top to bottom */
-@media(max-width:760px){
+@media(max-width:768px){
   .rad:after{
     background:linear-gradient(180deg,rgba(6,8,12,.86) 0%,rgba(6,8,12,.72) 55%,rgba(6,8,12,.62) 100%)!important;
   }
@@ -2382,7 +2391,7 @@ aside button.on span{background:var(--r);color:#fff}
    decorative plus — which carried no meaning, the whole bar is the
    action — is removed at narrow widths, freeing the width the label
    actually needs. Type stays at 11px, the control stays 44px. */
-@media(max-width:360px){
+@media(max-width:480px){
   .p .add{font-size:11px!important;letter-spacing:.03em!important;padding:12px 4px!important;min-height:44px!important}
   .p .add .plus{display:none}
 }
@@ -2433,6 +2442,216 @@ aside button.on span{background:var(--r);color:#fff}
 
 /* the condition dot chip already used in .meta-row keeps its colour */
 .pd-rt .tested{display:inline-flex;align-items:center;gap:5px;color:#0f7b3a;font-weight:700;font-size:12px}
+
+/* ===================================================================
+   STAGE 1 — LAYOUT SYSTEM: ONE CONTAINER, FOUR BREAKPOINTS
+   -------------------------------------------------------------------
+   Everything below replaces the accumulated 57 media queries and 23
+   distinct widths with four steps (480 / 768 / 1024 / 1280) and a single
+   column scale taken from the brief: 5 / 4 / 3 / 2. Declared last, so it
+   is the last word on the product grids.
+   =================================================================== */
+.grid,.mix{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--gap);
+  background:none;
+  border:0;
+  border-radius:0;
+  overflow:visible;
+}
+
+@media(min-width:768px){
+  .grid,.mix{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1024px){
+  .grid,.mix{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:1280px){
+  .grid,.mix{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+
+/* Gutter and gap scale. 16 on phone, 24 from 768, 32 on desktop — exactly
+   the 16/24/24-32 the brief asks for, and no clamp(), so the left edge
+   lands on a predictable x at every one of the eight test widths. */
+@media(min-width:768px){:root{--gutter:24px}}
+@media(min-width:1280px){:root{--gutter:32px}}
+
+/* Gap: 16 on phone, then 24, then 28 — inside the brief's 24-30 band. */
+@media(min-width:768px){:root{--gap:24px}}
+@media(min-width:1280px){:root{--gap:28px}}
+
+/* ===================================================================
+   STAGE 1 — TYPE FLOOR AND MEASURE
+   -------------------------------------------------------------------
+   The page had accumulated fourteen separate font-size declarations for
+   the card's category line and nine for the eyebrow, drifting down to
+   8.5px. The brief sets one scale and a hard floor: nothing below 11px on
+   a phone, card category 13px, title 14px, price 16-17px bold, eyebrow
+   12px with 3px tracking, section titles 22-24px. Declared last so it is
+   the final word.
+   =================================================================== */
+/* eyebrow / kicker — 12px caps with generous tracking */
+.sh .kick,.bnr .kick,.ad .kick,.vbnr .kick,.rad .kick,.ptile-hd .kick,
+.eyebrow,.p .rt.trust .tested{
+  font-size:12px!important;
+  letter-spacing:.13em!important;
+  text-transform:uppercase;
+  font-weight:700!important;
+}
+/* card category line — grey, 13px, one line, never the title's weight */
+.p small{
+  display:block!important;
+  font-size:13px!important;
+  line-height:1.3!important;
+  letter-spacing:.01em!important;
+  font-weight:500!important;
+  color:var(--mut)!important;
+  margin:0 0 4px!important;
+  text-transform:none!important;
+}
+/* card title — 14px, exactly two lines, so every card in a row aligns */
+.p h3{
+  font-size:14px!important;
+  line-height:1.38!important;
+  font-weight:600!important;
+  letter-spacing:-.006em!important;
+  min-height:calc(2 * 1.38em)!important;
+  display:-webkit-box!important;
+  -webkit-line-clamp:2!important;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+/* price — 17px bold, the loudest thing under the photo */
+.p .pr{font-size:17px!important;font-weight:800!important;letter-spacing:-.02em!important}
+.p .pr s{font-size:12px!important;font-weight:500!important}
+/* sale badge — sits in the image layer at a 12px offset */
+.p .tag{font-size:12px!important;font-weight:800!important;letter-spacing:.02em!important}
+/* condition chips */
+.p .rt.trust{font-size:12px!important;margin:0 0 8px!important;gap:7px!important}
+.p .rt.trust .grade{font-size:11px!important;padding:3px 7px!important}
+/* section titles */
+.sh h2{font-size:clamp(22px,1.8vw,24px)!important;letter-spacing:-.024em!important}
+/* form fields must not trigger iOS zoom-on-focus */
+input,select,textarea{font-size:16px}
+
+/* Hard floor: nothing readable goes under 11px, on any screen. */
+@media(max-width:768px){
+  .p .rt.trust,.p .rt.trust .grade,.p .pr s,.p .tag,
+  .bnr .kick,.ad .kick,.vbnr .kick,.rad .kick,.sh .kick,.eyebrow{
+    font-size:11px!important;
+  }
+}
+
+
+/* ---- STAGE 1: the two price panels that replaced the fake clocks ---- */
+.deal-save{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:16px}
+.deal-save b{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.deal-save s{font-size:15px;color:var(--mut)}
+.deal-save span{
+  font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  color:#fff;background:var(--r);padding:5px 9px;border-radius:3px;
+}
+.ptile-save{
+  margin:14px 0 0;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--y);
+}
+@media(max-width:768px){
+  .deal-save b{font-size:26px}
+  .deal-save s{font-size:13px}
+}
+
+
+/* ---- STAGE 1: tap targets -------------------------------------------------
+   The brief sets a 44x44 floor. Every control below already had the visual
+   size it should have; what they lacked was the hit area. A 9px carousel dot
+   and a 9px-tall strip link are not tappable, so the interactive box is
+   padded out to 44 without drawing anything extra. */
+.top a,.top span{display:inline-flex;align-items:center;min-height:32px}
+nav .w a,nav .w button{
+  display:inline-flex!important;
+  align-items:center;
+  min-height:44px!important;
+}
+.dots{gap:2px}
+.dots i{
+  width:26px!important;
+  height:26px!important;
+  background:none;
+  position:relative;
+}
+.dots i:before{
+  content:"";
+  position:absolute;
+  left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  width:9px;height:9px;
+  border-radius:50%;
+  background:rgba(255,255,255,.42);
+  transition:width .3s var(--ease),border-radius .3s var(--ease),background .3s;
+}
+.dots i.on{width:26px!important;background:none}
+.dots i.on:before{width:20px;border-radius:5px;background:var(--y)}
+.arrs button,.flt button,.fchip{min-height:40px}
+
+
+/* Full floor pass: the remaining small type the first pass missed. */
+.ptile-go,.ptile-save,.deal-save span,.stats small,.cr small,.cr b,
+.sh>a,.bnr .go,.sc i,.top a,.top span,.mi,.tsi,.pd-trust span{
+  font-size:11px!important;
+}
+.ptile .ptile-pr{font-size:17px!important}
+.stats small{font-size:11.5px!important;letter-spacing:.02em!important}
+@media(max-width:768px){
+  .ptile-go,.deal-save span,.stats small,.cr small,.cr b,.bnr .go,.sc i{
+    font-size:11px!important;
+  }
+}
+
+
+/* Final floor pass: the last stragglers, and footer tap targets. */
+.p .add,.vbnr .go,.ad .go,.mi b,.ring,.ring *,.ptile .cd small{
+  font-size:11px!important;
+}
+.ring{font-size:11px!important}
+footer a,footer li a,.fg a{display:inline-flex;align-items:center;min-height:44px}
+footer .soc a,.fg .soc a{min-width:44px;justify-content:center}
+@media(min-width:1024px){
+  .fg a{min-height:36px}
+}
+
+
+/* last of the floor: benefit strip copy and the last banner CTA */
+.feat span,.ad .go,.vbnr .go,.bnr .go{font-size:11px!important;line-height:1.45!important}
+.stats b,.stats b span{font-size:26px!important;font-weight:800!important;letter-spacing:-.02em!important}
+
+/* cart/wishlist counters in the header are small badges by design, but the
+   digits still have to be legible: 11px is the floor. */
+#cn,#wn,.hd .rt b{font-size:11px!important;font-weight:800}
+
+/* the last hold-out: banner CTA labels ("GET A QUOTE", "SHOP GAMING") */
+.go,.bnr .go,.vbnr .go,.ad .go,.rad .go,.sc i{font-size:11px!important;letter-spacing:.09em!important}
+
+/* ---- BENEFIT STRIP: the text column was never a column ------------------
+   `.feat div{display:flex}` matched every div inside the strip, including
+   the wrapper around <b> and <span>. So the icon row, the <b> and the
+   <span> were all flex siblings, which squeezed the description to a 66px
+   column at phone width and let it spill past the tile edge. Scoped to the
+   tile itself; the text wrapper is now a real block. */
+.feat>div{display:flex;align-items:flex-start;gap:13px;padding:22px 20px}
+.feat>div>div{display:block;flex:1 1 auto;min-width:0}
+.feat b{display:block;font-size:13px;margin-bottom:3px;letter-spacing:-.1px;line-height:1.3}
+.feat span{display:block;font-size:12px;color:var(--mut);line-height:1.5}
+@media(max-width:768px){
+  .feat>div{padding:16px 14px;gap:11px}
+  .feat svg{width:20px;height:20px}
+  .feat b{font-size:12px}
+  .feat span{font-size:11px;line-height:1.45}
+}
 
 </style>
 </head>
@@ -2789,20 +3008,23 @@ function rowAd(o){
      + '<p>'+o.sub+'</p><span class="go">'+o.go+'</span></div></a>';
 }
 
-/* Deal-of-the-day tile that sits INLINE in the product grid, the way the
-   reference shops break up a run of cards. Four dark squares, then a
-   one-line promise. The clock is wired in initCountdown(). */
+/* Best-saving tile that sits INLINE in the product grid, the way the
+   reference shops break up a run of cards.
+   The clock that used to live here counted down to `Date.now() + 2 days`
+   recomputed on every render, so it never expired and never meant
+   anything. A countdown is only honest with a real end date, and there
+   isn't one, so the tile states the saving instead - a number that is
+   true for as long as the listing is. */
 function dealTile(){
-  var p = P[0];
+  var p = P.slice().sort(function(a,b){ return saveOf(b)-saveOf(a); })[0];
+  var save = saveOf(p);
   return '<a class="ptile" href="#product/'+p.i+'" data-page="product" data-code="'+p.i+'">'
-   + '<div class="ptile-hd"><span class="kick">Deal of the day</span>'
+   + '<div class="ptile-hd"><span class="kick">Biggest saving</span>'
    + '<h3>'+p.n+'</h3><div class="ptile-pr">'+rand(p.pr)+'</div></div>'
-   + '<div class="cd" id="cd"><div><b data-cd="d">00</b><small>Days</small></div>'
-   + '<div><b data-cd="h">00</b><small>Hours</small></div>'
-   + '<div><b data-cd="m">00</b><small>Mins</small></div>'
-   + '<div><b data-cd="s">00</b><small>Secs</small></div></div>'
+   + '<div class="ptile-save">YOU SAVE '+rand(save)+'</div>'
    + '<span class="ptile-go">SHOP THE DEAL</span></a>';
 }
+function saveOf(p){ return p.was ? p.was - p.pr : 0; }
 
 /* tall dark banner beside a block of cards */
 function tallBanner(){
@@ -2993,13 +3215,22 @@ PAGES.home = function(){
     + '</section>';
 
   /* deal of the week + countdown */
+  /* Best-saving panel. This was a "deal of the week" with a clock that
+     reset to 2 days 13:57 on every page load and a "-25% THIS WEEK" label
+     with no week attached to it. Both were invented urgency. The panel now
+     leads on the actual deepest discount in the catalogue and states it as
+     a price fact, with no deadline implied. */
+  var dealP = P.slice().sort(function(a,b){ return saveOf(b)-saveOf(a); })[0];
+  var dealSave = saveOf(dealP);
+  var dealOff = dealP.was ? Math.round(dealSave / dealP.was * 100) : 0;
   html += '<section class="w rv"><div class="deal">'
-    + '<div><small style="color:var(--r);font-weight:700;letter-spacing:1px">-25% THIS WEEK</small>'
-      + '<h2>Lenovo ThinkPad P51 Workstation</h2>'
-      + '<p style="color:var(--mut)">15.6 inch i7 · 4GB Nvidia · pre-owned and tested.</p>'
-      + '<div class="cd" id="cd"><div><b data-cd="d">00</b>days</div><div><b data-cd="h">00</b>hrs</div><div><b data-cd="m">00</b>min</div><div><b data-cd="s">00</b>sec</div></div>'
-      + '<a class="btn" style="margin-top:18px" href="#product/p0" data-page="product" data-code="p0">GET THIS DEAL</a></div>'
-    + '<div class="shot"><img src="'+imgsrc("p0")+'" alt="Lenovo ThinkPad P51" width="1024" height="1024" loading="lazy"></div>'
+    + '<div><small style="color:var(--r);font-weight:700;letter-spacing:1px">BEST SAVING IN STOCK \u00b7 -'+dealOff+'%</small>'
+      + '<h2>'+dealP.n+'</h2>'
+      + '<p style="color:var(--mut)">'+dealP.sub+'</p>'
+      + '<div class="deal-save"><b>'+rand(dealP.pr)+'</b><s>'+rand(dealP.was)+'</s>'
+        + '<span>You save '+rand(dealSave)+'</span></div>'
+      + '<a class="btn" style="margin-top:18px" href="#product/'+dealP.i+'" data-page="product" data-code="'+dealP.i+'">GET THIS DEAL</a></div>'
+    + '<div class="shot"><img src="'+imgsrc(dealP.i)+'" alt="'+dealP.n.replace(/"/g,'')+'" width="1024" height="1024" loading="lazy"></div>'
     + '</div></section>';
 
   /* we pay cash for */
@@ -3633,7 +3864,7 @@ function render(){
   syncBadges();
 
   clearInterval(sliderTimer);
-  if(r.page==="home"){ initSlider(); initHomeFilter(); startCountdown(); initQuoteList(); initCounters(); }
+  if(r.page==="home"){ initSlider(); initHomeFilter(); initQuoteList(); initCounters(); }
   if(r.page==="shop"){ bindShopControls(); }
   if(r.page==="product"){ initTabs(); initPDP(); trackRecent(r.arg); }
   if(r.page==="checkout"){ initRadios(); }
@@ -3879,35 +4110,6 @@ function initRadios(){
   }
 }
 
-/* =========================================================
-   COUNTDOWN
-   ========================================================= */
-var cdTimer=null;
-function startCountdown(){
-  clearInterval(cdTimer);
-  var end=Date.now()+ (2*86400000) + (13*3600000) + (57*60000);
-  function tick(){
-    var left=Math.max(0,end-Date.now());
-    var d=Math.floor(left/86400000), h=Math.floor(left%86400000/3600000),
-        m=Math.floor(left%3600000/60000), s=Math.floor(left%60000/1000);
-    var pad=function(n){ return (n<10?"0":"")+n; };
-    /* Every countdown on the page, not just the first. The home page now
-       carries one in the big deal panel AND one inline in the product grid;
-       the old id lookup only ever drove whichever came first. */
-    var boxes=document.querySelectorAll("#cd");
-    if(!boxes.length){ clearInterval(cdTimer); return; }
-    for(var i=0;i<boxes.length;i++){
-      var b=boxes[i];
-      var D=b.querySelector("[data-cd='d']"), H=b.querySelector("[data-cd='h']"),
-          M=b.querySelector("[data-cd='m']"), S=b.querySelector("[data-cd='s']");
-      if(D) D.textContent=pad(d);
-      if(H) H.textContent=pad(h);
-      if(M) M.textContent=pad(m);
-      if(S) S.textContent=pad(s);
-    }
-  }
-  tick(); cdTimer=setInterval(tick,1000);
-}
 
 /* =========================================================
    ANIMATED STAT COUNTERS
