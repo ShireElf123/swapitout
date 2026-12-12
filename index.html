@@ -2183,6 +2183,24 @@ aside button.on span{background:var(--r);color:#fff}
   /* the mega-menu trigger sat 21px from "Home" and read as part of it;
      a little separation makes the two different controls obvious */
   nav .w .mega{margin-left:8px}
+
+  /* The header is .hd.w — the same element carries the shell and the header
+     flex. The mobile header rule sets .hd{padding:0} to win back the 56px
+     budget, which also removed the shell's horizontal gutter, so the logo
+     started flush at x=0 and the menu button had nowhere to sit at 320px.
+     Restore the gutter while keeping the vertical budget at 0. */
+  .hd{padding-left:var(--gutter)!important;padding-right:var(--gutter)!important}
+
+  /* 320px: logo 158px + search 44 + three icons 132 + menu 44 = 378px of
+     controls in a 284px row, so the menu button wrapped to a second line
+     and doubled the header height. At the narrowest size the menu button
+     is the one control that must survive — it is how the site is navigated
+     — so the search trigger stands down; search stays reachable from the
+     menu sheet and from the shop page. */
+  @media(max-width:380px){
+    .sqbtn{display:none}
+    .mbtn{order:5}
+  }
   section.w{padding-left:var(--gutter)!important;padding-right:var(--gutter)!important}
 
   /* One gutter for the whole page, 18px at 320-360 and ~19px at 430
@@ -2227,6 +2245,22 @@ aside button.on span{background:var(--r);color:#fff}
 @media(max-width:360px){
   .cats b{font-size:11.5px}
   .cats .ci{width:40px;height:40px}
+  /* 320px still needs ~6px back before the menu button fits on the row */
+  .logo{font-size:17px;-webkit-text-stroke:3px var(--y)}
+  .logo svg{width:22px;height:22px}
+
+  /* Restoring the page gutter took 36px off the content width at 320px,
+     which dropped the grid from two columns to one — a single 284px card
+     per row on the smallest phones, which is the opposite of a shop. A
+     136px minimum with an 8px gutter keeps two columns and still leaves
+     the card 138px wide, comfortably above the reference's own cards. */
+  .grid,.mix{gap:8px!important;grid-template-columns:repeat(auto-fill,minmax(136px,1fr))!important}
+  .p{padding:9px!important}
+  .p h3{font-size:11.5px!important}
+  /* at this width the CTA label wraps onto a second line, which pushed the
+     button to 57.5px tall and made every card taller than the product */
+  .p .add{font-size:9.5px!important;letter-spacing:.02em!important;white-space:nowrap!important}
+  .p .add .plus{margin-left:3px}
 }
 
 /* ---------- bottom overlays ----------------------------------------
