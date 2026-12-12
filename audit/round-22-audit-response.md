@@ -192,10 +192,63 @@ Re-verified after the change: qa **37/37**, 0px overflow at all widths and
 overlay states, hover shift **0 of 18**, `audit-plates` **18/18**,
 `audit-ads` **6/6**.
 
+
+## Follow-up: what a full-page look found that component checks did not
+
+Everything above was measured component by component, and every one of those
+measurements was true. Then I took a screenshot of the entire document at 390
+and 1440 and found four faults that all the component checks had passed.
+
+**1. The clearance strip had no photograph.** `.rad` inherited the hero phone
+mockup's geometry through a shared `.ph` class - `width:238px;height:470px;
+margin-left:-119px` - because `inset:0` was set but the explicit width and
+height never cleared. The photo was 2360×400, decoded and present, covering
+**52%** of a 7.39:1 strip. It rendered as a bare grey gradient. Fixed: **100%**.
+
+**2. The banner pair were colour slabs.** "Limited trade-in bonus" and "Turn
+old tech into cash" were a flat yellow gradient and a flat red gradient with a
+22%-opacity SVG icon. No photograph at all - the exact failure the brief names.
+Both replaced with generated full-bleed photography composed with the subject
+to the right and a dark, empty left third for the copy.
+
+**3. The deal panel printed "undefined".** The line under the product name read
+`dealP.sub`; no record in `P` has ever had a `sub` field. Now built from
+`cond`/`stock`, which exist.
+
+**4. The quick-nav strip under the hero was still the old design.** There are
+two category treatments on the page. I had rebuilt the section and never looked
+at the strip: 48px circles holding arbitrary product photos, with a **10.5px**
+stock count, under the 11px floor the rest of the page holds. It now uses the
+same category artwork at 66px with 11px counts.
+
+**Why the checks missed all four**
+
+`qa.js` asserts structure, not appearance. `audit-ads.js` only knows the six
+declared banner slots and `.rad` was never one of them, so "6/6 banners match
+their slot" was simultaneously true and useless. `measure1.js` reports the
+smallest font on the page as 11px because it measures a different element to
+the 10.5px one in the strip.
+
+So there is a new check, `npm run audit:images`, which asserts the two claims
+that actually failed: that every image covers its box (measured against the
+nearest clipping ancestor, not the immediate parent), and that no text node
+contains `undefined`, `NaN` or `[object Object]`. I verified it works by
+reintroducing the banner bug - it reports "covers only 52% of its box" at 1440
+and 68% at 768, then passes once restored. An audit that has never failed is
+not known to work.
+
 ---
 
 ## What is still not right, stated plainly
 
+- **F10 section rhythm: FIXED, and re-measured properly.** Box-to-box spacing
+  between sections was 47px to 236px at 1440 and 14px to 66px on a phone,
+  because each section carried its own padding (63.36px desktop, 22px phone)
+  plus the margin of whatever its last child happened to be. There is now one
+  token, `--sec-gap: clamp(40px, 4.4vw, 68px)`, on every top-level block in
+  `<main>`. Measured gap between consecutive sections, 15 pairs each:
+  40/40 at 390 and 768, 56 at 1280, 63 at 1440, 68 at 1920 - **1.00x spread at
+  every width**.
 - **F05 is mitigated, not solved.** The `.p .im img` well went 88% → 94%, and
   the category tiles were rebuilt, but the underlying spread in the *product
   plate* renderings is inherent: measured product bounding-box geometric mean
@@ -210,8 +263,6 @@ overlay states, hover shift **0 of 18**, `audit-plates` **18/18**,
   p13 next to p4.
 - **The 2.01 MB of base64 product data is still render-blocking.** Deliberate,
   documented, unchanged.
-- **Section rhythm (F10) has not been re-audited** since Stage 1. The
-  vertical scale is unchanged on paper, but nothing has re-measured it.
 - **Safe-area insets are still only simulated.** They are wired
   (`env(safe-area-inset-*)`) but not verified on hardware.
 - **`p6` retains a slightly overscanned app-tile row** at the bottom of the
