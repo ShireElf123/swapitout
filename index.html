@@ -3601,6 +3601,28 @@ body:has(.cmp-bar.on) .btt{
   .p .im img{max-width:94%!important;max-height:94%!important}
 }
 
+/* -------------------------------------------------------------------
+   ROUND 22 — §F10: ONE SECTION RHYTHM
+   -------------------------------------------------------------------
+   F10 was "section rhythm is uneven - some blocks crowd, others float".
+   Re-measured rather than assumed, and it was still true: the vertical
+   space between one section's last line of content and the next section's
+   heading ran 61px to 236px on a 1440 screen. A 3.9x swing with no
+   meaning behind it - the big gaps were not deliberate emphasis, they
+   were the leftovers of sections that each had their own padding-top
+   (63.36 here, 22 there) plus assorted margin-bottom on whatever happened
+   to be the last child.
+
+   So there is now exactly one number. Every top-level block in <main>
+   carries the same top margin and no padding of its own; the padding that
+   used to be on each section is gone. Rhythm is uniform by construction,
+   and changing it is one token.
+   ------------------------------------------------------------------- */
+:root{--sec-gap:clamp(40px,4.4vw,68px)}
+main > .w{padding-top:0!important;padding-bottom:0!important}
+main > .w:not(:first-child){margin-top:var(--sec-gap)!important}
+main > .w:last-child{margin-bottom:var(--sec-gap)!important}
+
 </style>
 </head>
 <body>
