@@ -26,7 +26,44 @@ const MAX_SIDE = 900;
 const MAX_SIDE_AD = 1400;
 const QUALITY = 80;
 
+/* ---------------------------------------------------------------
+   ORIGIN - the one place the public domain is declared.
+
+   Every absolute URL in the document (canonical, og:url, og:image,
+   twitter:image, the JSON-LD @id and url fields) is derived from this,
+   so they can never drift apart or point at different hosts.
+
+   Why it matters: these all pointed at https://swapitout.co.za, which is
+   not attached to the Vercel project - the project's only domain is
+   swapitout-wheat.vercel.app (checked against the Vercel API). Canonical
+   and og:url were therefore telling Google and every social card to
+   resolve a host that does not serve this site, and og:image was telling
+   them the share image lives there too.
+
+   Change this one line when swapitout.co.za is attached to the project,
+   and every reference follows. Override without editing the file with
+   SITE_ORIGIN=https://example.com node tools/build.js
+   --------------------------------------------------------------- */
+const ORIGIN = (process.env.SITE_ORIGIN || 'https://swapitout-wheat.vercel.app')
+  .replace(/\/+$/, '');
+
 let html = fs.readFileSync(indexFile, 'utf8');
+
+// Normalise every absolute self-reference to ORIGIN. Matches any scheme+host
+// followed by a path that is either empty, "/", "#..." or "/images/..." so it
+// rewrites canonical, og:url, og:image, twitter:image and the JSON-LD fields
+// without touching third-party links or the tel:/mailto: ones.
+const STALE = /https?:\/\/(?!www\.)[a-z0-9.-]+(?=\/?(?:#|"|$)|\/images\/)/gi;
+const before = html;
+html = html.replace(STALE, (m) => {
+  // leave genuine third-party hosts alone
+  if (/vercel\.app|schema\.org|fonts\.|cdn|google|facebook|twitter|x\.com/i.test(m)) return m;
+  return ORIGIN;
+});
+if (before !== html) {
+  const n = (before.match(STALE) || []).length;
+  console.log(`Origin: rewrote ${n} absolute URL(s) to ${ORIGIN}`);
+}
 
 if (!html.includes('/*IMG-START*/')) {
   console.error('index.html is missing the /*IMG-START*/ marker block.');
