@@ -1145,7 +1145,7 @@ aside button.on span{background:var(--r);color:#fff}
   .s{position:relative;inset:auto;display:none;opacity:1;visibility:visible;
      grid-template-columns:1fr;padding:0;background:#fff;border-radius:var(--r-sm);overflow:hidden}
   .s.on{display:block}
-  .s .bg{position:relative;inset:auto;height:190px;background:#0d0f14}
+  .s .bg{position:relative;inset:auto;height:clamp(190px,54vw,250px);background:#0d0f14}
   .s .bg img{object-position:center;transform:none}
   .s .scrim{display:none}
   /* The copy panel keeps the brand's dark ground on phones, so the copy on
@@ -2036,6 +2036,237 @@ aside button.on span{background:var(--r);color:#fff}
   .p .add{ font-size:9.5px!important;padding:9px 4px!important }
   .sh h2{ font-size:18px!important }
 }
+/* ===================================================================
+   ROUND 20 — STAGE 2: DESKTOP PROPORTIONS, GRID AND CARD COMPOSITION
+   -------------------------------------------------------------------
+   Appended last on purpose. This stylesheet carries several layers of
+   earlier `!important` upgrades, so a new rule has to come after them
+   to win without adding yet another round of !important. Everything
+   here is additive: no existing declaration is deleted, and the parts
+   that already work (mobile scaffold, plates, inlining) are untouched.
+   =================================================================== */
+
+/* ---------- 1. The content shell -----------------------------------
+   Measured before the change: `.w` had max-width:none, so the page ran
+   edge to edge at every desktop width. The product grid was 4 columns
+   up to 1599px, then jumped to 5 at >=1600px — which made cards SHORTER
+   at 1600 (276.8px) than they were at 1440 (313.6px). Two consequences:
+   products got smaller as the screen got bigger, and there was no
+   measure control at all (body text ran ~1,500px wide at 1920px).
+
+   A bare max-width proved to be the wrong fix: capping the shell while
+   leaving the 5-column rule alone made cards *smaller*, not larger
+   (cap 1320 at 1920px gave a 220.8px card). The cap and the column
+   count have to move together — that is what this pair of rules does.
+
+   1480px is chosen so that 1440px laptops are untouched (the cap is
+   above them) while 1600px+ settles on the same 4-up rhythm as 1440
+   instead of gaining a column. Card width then reads 278 / 313 / 321
+   / 321 / 321 from 1280 to 3440 — monotonic, no dip.
+
+   Only the shell is constrained. Full-bleed bands (ticker, category
+   bar, hero background) are separate elements and still run edge to
+   edge; the hero and banners are not narrowed. */
+.w{max-width:1480px}
+
+/* ---------- 2. Desktop grid: one deliberate column count ----------
+   4-up from 1080px upward, at every width. 4 x ~321px is close to the
+   reference house rhythm (Digitaz serves ~287-297px cards 4-up) and it
+   keeps the hero's 2/3 + 1/3 split above it in proportion.
+
+   Below 1080px nothing changes: the existing 3-column (<=1080px),
+   2-column (<=900px) and side-by-side (<=760px) rules still apply, and
+   the <=600px pair still comes last. */
+@media(min-width:1080px){
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mix{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* ---------- 3. Product card: a calmer, more balanced composition ---
+   Nothing here changes the photography or the product scale. The plates
+   stay exactly as they are: pure white, 88% fill in a 1024px source,
+   92% inset inside a 1:1 well, object-fit:contain so nothing is cropped.
+   What changes is the structure around the photograph, which is where
+   the cards read as unfinished:
+
+   (a) The CTA was the loudest thing on the card — a full-width near-black
+       bar under 10px type — while being the least legible element on it.
+       It is now a bordered control at the same weight as the card's own
+       rules: legible, tappable, and no longer shouting over the product.
+   (b) The category + condition line was 9.5px. It is the first thing the
+       eye needs (what am I looking at?) and was the smallest type on the
+       card. Raised to 10.5px with a touch more tracking.
+   (c) Title, rating and price keep their order — category, title, stars,
+       price, action — but get a shared left edge and a little more room
+       between the image well and the text block.
+   (d) The price keeps the strongest weight on the card, which is correct
+       for a shop; the CTA simply stops competing with it. */
+/* !important is load-bearing here, not laziness: two earlier upgrade
+   passes set the CTA with `background:var(--ink)!important` and
+   `color:#fff!important`, so a normal declaration cannot override them.
+   Rather than delete those passes (risk), this is the last rule in the
+   sheet and it states the intended treatment once. */
+.p .add{
+  background:var(--soft)!important;
+  color:var(--ink)!important;
+  border:1px solid var(--line-2)!important;
+  font-size:10.5px!important;
+  font-weight:700!important;
+  letter-spacing:.08em!important;
+  padding:10px 8px!important;
+  box-shadow:none!important;
+  transition:background .22s var(--ease),border-color .22s var(--ease),color .22s var(--ease)!important;
+}
+.p .add:hover{
+  background:var(--r)!important;
+  border-color:var(--r)!important;
+  color:#fff!important;
+}
+/* the tick after the label is a real glyph, not a full-width plus the
+   font does not carry (U+FF0B rendered as a tofu box) */
+.p .add .plus{
+  font-size:12px;
+  line-height:1;
+  margin-left:5px;
+  opacity:.55;
+}
+
+/* category / condition eyebrow */
+.p .meta-row{
+  font-size:10.5px;
+  letter-spacing:.03em;
+}
+
+/* a hair more air between the image well and the copy on desktop, so the
+   card reads as photo-then-information rather than one dense block */
+@media(min-width:1080px){
+  .p h3{font-size:13.5px;line-height:1.4}
+  .p .pr{font-size:17px}
+  .p .add{margin-top:10px}
+}
+
+/* ---------- 4. The compare bar's CLEAR button ---------------------
+   It was #fff text on a white gradient — invisible, and it shipped that
+   way because nothing on the happy path renders it. Given an outline
+   treatment that matches the dark bar it sits on. */
+.cmp-bar .btn.ghost.sm{
+  background:transparent;
+  border:1px solid rgba(255,255,255,.34);
+  color:#fff;
+}
+.cmp-bar .btn.ghost.sm:hover{
+  background:rgba(255,255,255,.12);
+  border-color:rgba(255,255,255,.6);
+  color:#fff;
+}
+
+/* ===================================================================
+   ROUND 20 — STAGE 3: MOBILE GUTTER, TAP TARGETS AND SPACING SYSTEM
+   -------------------------------------------------------------------
+   Measured before: at 390px every section heading started at x=0 and
+   ran back to x=390 — flush against both screen edges. The cause was
+   `@media(max-width:760px){section{padding:22px 0!important}}`. A bare
+   `section` element selector beats the `.w` class that carries the
+   gutter, and `!important` beat it again, so the 18-64px gutter was
+   stripped off every top-level section on every phone and tablet.
+   Product cards happened to survive because the grid sits inside the
+   section and the section's own width is full-bleed.
+
+   Fix: give the section its rhythm back as vertical-only padding, and
+   put the horizontal gutter back on the class that owns it.
+   =================================================================== */
+
+@media(max-width:760px){
+  /* vertical rhythm only — the previous rule also zeroed the sides, which
+     silently removed the page gutter on every phone */
+  section{padding:22px 0!important}
+  /* the mega-menu trigger sat 21px from "Home" and read as part of it;
+     a little separation makes the two different controls obvious */
+  nav .w .mega{margin-left:8px}
+  section.w{padding-left:var(--gutter)!important;padding-right:var(--gutter)!important}
+
+  /* One gutter for the whole page, 18px at 320-360 and ~19px at 430
+     (4.2vw). The hero copy box previously kept 28px while the cards and
+     headings sat on 0, so the page had two different left edges; the copy
+     panel now matches the page. */
+  .s .in{padding:18px var(--gutter)}
+  .s h1{font-size:clamp(22px,6.4vw,27px)}
+  /* keeps the page's single left/right edge: the copy panel is padded by
+     the gutter and the text is free to use the full measure */
+  .s p{font-size:13px;line-height:1.5;max-width:none}
+
+  /* ---------- tap targets -------------------------------------------
+     Measured before: "ADD TO CART" 32-38px, hero CTA 39.8px, rail arrows
+     34px, "VIEW ALL" 26.3px, filter buttons 34px. WCAG 2.5.8 (AA, 2.2)
+     asks for 24px minimum and 2.5.5 (AAA) for 44px. Nothing here was
+     below the AA floor, but the primary shop action was the smallest
+     control on the card, which is backwards. Raised to 44px for the
+     actions a shopper actually uses, and to 40px for the secondary
+     chips that sit in a dense row. */
+  .p .add{min-height:44px!important;padding:12px 8px!important;font-size:10.5px!important}
+  .s .btn{min-height:44px;padding:12px 18px;font-size:11px}
+  .btn.sm{min-height:40px;padding:0 14px;font-size:11px}
+  .arrs button{width:40px;height:40px}
+  .flt button{min-height:40px;padding:0 14px}
+  .chips a{min-height:40px;display:inline-flex;align-items:center}
+
+  /* "VIEW ALL" measured 26.3px tall — the smallest control on the page
+     and a real navigation action. It is a .btn.sm, so the .btn sizing
+     above did not reach it. */
+  .sh .btn.sm{min-height:40px;padding:0 16px;display:inline-flex;align-items:center}
+
+  /* ---------- category row ------------------------------------------
+     "TV & display" ran to within 7px of the right edge at 320px because
+     eight tiles cannot fit two comfortable rows. The last two rows now
+     carry a little less label size and a tighter icon well rather than
+     the label pushing into the edge. */
+  .cats b{font-size:12px;line-height:1.25;overflow-wrap:break-word}
+  .cats .ci{width:44px;height:44px}
+}
+
+@media(max-width:360px){
+  .cats b{font-size:11.5px}
+  .cats .ci{width:40px;height:40px}
+}
+
+/* ---------- bottom overlays ----------------------------------------
+   The toast (fixed, bottom 26, z90) and the compare bar (fixed, bottom
+   20, z84) both sit in the same 60px band at the bottom of a phone.
+   They cannot both be visible, and the compare bar is the one a shopper
+   is actively using mid-session, so it takes the band and the toast
+   moves above it while the bar is showing. `.cmp-bar.on` is the only
+   state in which the bar occupies space. */
+.cmp-bar.on ~ .ts{bottom:96px}
+@media(max-width:760px){
+  .cmp-bar.on{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  .cmp-bar.on ~ .ts{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  .btt{right:14px!important;bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
+  /* With the compare bar up there are three overlays competing for the
+     bottom ~130px of a 844px phone: bar, toast and back-to-top. Measured:
+     the bar occupies 768-832, the toast 704-748, and back-to-top landed on
+     top of both. The bar is the active task, so it keeps the band, the
+     toast sits above it, and back-to-top stands down until the bar is
+     dismissed — it is a convenience control, not a task control. */
+  .cmp-bar.on ~ .btt{opacity:0!important;pointer-events:none!important}
+}
+
+/* iOS home-indicator clearance for the things that sit on the floor */
+@supports(padding:max(0px)){
+  .fbar{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+}
+
+/* ---------- section rhythm on phones --------------------------------
+   Sections were 22px top and bottom with an 83px visual gap (22 + the
+   heading's own margin), which reads as a long stutter of equal gaps
+   with no grouping. Keep 22px but let the section heading own a little
+   more space below it, so heading-to-content is tighter than
+   section-to-section and the page groups properly. */
+@media(max-width:760px){
+  .sh{padding-top:2px;padding-bottom:8px}
+  .sh h2{font-size:clamp(19px,5.4vw,23px);line-height:1.2}
+  .sh p{font-size:12.5px;line-height:1.45;margin-top:5px}
+}
+
 </style>
 </head>
 <body>
@@ -2314,7 +2545,7 @@ function card(p){
    + '<h3 data-open="'+p.i+'">'+p.n+'</h3>'
    + cardStars(p)
    + '<div class="pr"><span>'+rand(p.pr)+'</span>'+(p.was?'<s>'+rand(p.was)+'</s>':'')+'</div>'
-   + '<button class="add" data-add="'+p.i+'">ADD TO CART <span aria-hidden="true">＋</span></button>'
+   + '<button class="add" data-add="'+p.i+'">ADD TO CART <span class="plus" aria-hidden="true">+</span></button>'
    + '</article>';
 }
 /* photo-led category tile: the first unit in that category leads the cell */
@@ -2429,6 +2660,10 @@ function sh(h,sub,link,kick){
    ========================================================= */
 var PAGES = {};
 
+/* Featured set, shared by the homepage builder and the homepage category
+   filter so the two can never disagree about what "All" means. */
+var FEATURED = P.slice(0, 8);
+
 /* ---------- HOME ---------- */
 PAGES.home = function(){
   var slides = [
@@ -2462,11 +2697,6 @@ PAGES.home = function(){
      All three lists are derived from P, which stays the single source of
      truth: change the catalogue and the rails follow, nothing to keep in
      sync by hand. No product is removed or invented. */
-
-  /* Featured: the newest eight, in catalogue order. This is also the set
-     the category filter returns for "All", so the first paint and the
-     filter cannot disagree. */
-  var FEATURED = P.slice(0, 8);
 
   /* Trending: the ten units the features do not use, cheapest first so the
      rail reads as turnover rather than a descending price ladder. Six are
@@ -2651,7 +2881,7 @@ function shopCard(p){
    + '<div class="pr"><span>'+rand(p.pr)+'</span>'+(p.was?'<s>'+rand(p.was)+'</s>':'')+'</div>'
    + '<div class="stk"><span class="bar"><i style="width:'+Math.min(100,Math.round(p.stock/12*100))+'%"></i></span>'
      + (p.stock<=3?'Only '+p.stock+' left':'In stock')+'</div>'
-   + '<button class="add" data-add="'+p.i+'">ADD TO CART <span aria-hidden="true">＋</span></button>'
+   + '<button class="add" data-add="'+p.i+'">ADD TO CART <span class="plus" aria-hidden="true">+</span></button>'
    + '<div class="ship"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>'
      + (p.pr>=750?'<b>Free delivery</b> · 2–4 days':'R75 delivery · free over R750')+'</div>'
    + '</article>';
@@ -2853,7 +3083,7 @@ PAGES.cart = function(){
       + '<div><h5><a href="#product/'+p.i+'" data-page="product" data-code="'+p.i+'">'+p.n+'</a></h5>'
       + '<div class="sm2">'+p.c+' · '+p.cond+' · '+rand(p.pr)+' each</div>'
       + '<div class="q"><button data-dec="'+k+'" aria-label="Decrease">−</button><span>'+CART[k]+'</span>'
-      + '<button data-inc="'+k+'" aria-label="Increase">＋</button>'
+      + '<button data-inc="'+k+'" aria-label="Increase">+</button>'
       + '<button class="lk" data-del="'+k+'">Remove</button></div></div>'
       + '<b>'+rand(line)+'</b></div>';
   });
@@ -3057,7 +3287,7 @@ function renderDrawer(){
     return '<div class="dline"><img src="'+imgsrc(p.i)+'" alt="">'
       +'<div><h5>'+p.n+'</h5><div class="sm2">'+p.cond+' · '+rand(p.pr)+'</div>'
       +'<div class="q"><button data-dec="'+k+'">−</button><span>'+CART[k]+'</span>'
-      +'<button data-inc="'+k+'">＋</button></div></div>'
+      +'<button data-inc="'+k+'">+</button></div></div>'
       +'<b style="font-size:13px">'+rand(p.pr*CART[k])+'</b></div>';
   }).join("");
   var d=DELIV(total);
@@ -3302,7 +3532,8 @@ function initHomeFilter(){
     var c=b.getAttribute("data-fcat");
     var btns=bar.querySelectorAll("button");
     for(var i=0;i<btns.length;i++) btns[i].classList.toggle("on", btns[i]===b);
-    var list=c==="all"?P.slice(0,8):P.filter(function(p){return p.c===c;});
+    /* "All" clears the filter in place. It must not navigate. */
+    var list=c==="all"?FEATURED:P.filter(function(p){return p.c===c;});
     grid.innerHTML=list.map(card).join("");
   };
 }
@@ -3661,11 +3892,10 @@ document.addEventListener("click", function(e){
   if(t.hasAttribute("data-cat") && !t.hasAttribute("data-add")){
     go("shop/"+t.getAttribute("data-cat")); return;
   }
-  if(t.hasAttribute("data-fcat")){
-    var fc=t.getAttribute("data-fcat");
-    if(fc==="all"){ go("shop/all"); } else { render(); }
-    return;
-  }
+  /* data-fcat is handled by initHomeFilter on the filter bar itself.
+     This handler used to catch the same click and call render(), which
+     rebuilt the homepage and threw the filter away immediately — the
+     category chips on the homepage did nothing at all. */
   if(t.hasAttribute("data-cond")){
     var cnd=t.getAttribute("data-cond");
     SHOP.cond = (SHOP.cond===cnd) ? "" : cnd;      /* toggle, or clear via the chip */
