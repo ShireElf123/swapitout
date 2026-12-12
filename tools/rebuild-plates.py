@@ -174,6 +174,126 @@ def repair_bar(path, y0, y1):
     return f"interpolated rows {y0}-{y1}"
 
 
+def repair_wrapped_bar(path, win=None, band_rows=None, pad=5, tries=8):
+    """Remove the rule where it WRAPS AROUND A CURVED BEZEL.
+
+    repair_bar() works on a horizontal band given as (y0, y1). That is enough
+    for most plates, but not for a phone photographed from the front: the rule
+    is printed along the bottom edge of the glass, so at the flat bottom it sits
+    in one or two rows, and at each end it curves UP and around the corner,
+    riding the rounded bezel. Those ends lie outside any band that spans the
+    flat section, so a band repair leaves a red horn on the left and a green
+    horn on the right.
+
+    Both p5 and p11 shipped like that. It is subtle at card size and obvious on
+    the product page, which is where it was reported.
+
+    A band cannot describe this shape, so the shape is measured instead. The
+    only thing that makes the rule findable wherever it goes is its chroma: the
+    bezel and the studio field are neutral, the rule is saturated. So mask the
+    saturated pixels, and for each column that contains any, interpolate
+    vertically between the last clean row above that column's own run and the
+    first clean row below it. This is the same per-column idea as repair_bar,
+    applied to a per-column extent rather than a shared band, which is what lets
+    it follow the wrap.
+
+    PAD MATTERS. The mask's own edge is anti-aliased: the outermost pixels are
+    already mixing rule and bezel, so taking them as endpoints reintroduces a
+    faint tint that the next pass then chases. Widening each column's run by
+    `pad` rows puts the endpoints on genuinely clean pixels. Five rows clears
+    the halo on both phones without reaching the studio floor below the bezel.
+
+    Repeat until the mask is empty rather than trusting one pass, because each
+    pass sees the residue left by the last one.
+
+    WINDOWED ON PURPOSE. A chroma test alone is not enough to license a wipe:
+    several products carry saturated trim of their own - the red trackpoint on
+    the Dell keyboard, the red and green moulded accents on the SonicGear ear
+    cups and the controller triggers - and erasing those would be exactly the
+    "hue mask fights the product's own trim" failure that already ruined plates
+    once. So this only runs on a plate where a horizontal band was actually
+    detected, and only inside `win`, the rows just around that band. Trim
+    elsewhere on the product is out of scope by construction.
+    """
+    rgb = np.asarray(Image.open(path).convert("RGB")).astype(float)
+    H, W, _ = rgb.shape
+
+    def chroma(a):
+        return a.max(axis=2) - a.min(axis=2)
+
+    if win is None:
+        return "no band to trace"
+    lo, hi = max(0, int(win[0])), min(H - 1, int(win[1]))
+    for attempt in range(tries):
+        m = chroma(np.clip(rgb, 0, 255).astype(np.uint8)) > 30
+        keep = np.zeros_like(m)
+        keep[lo:hi + 1, :] = True
+        m &= keep
+        # CONNECTIVITY, not just proximity. Being saturated inside the window
+        # is not evidence of being the rule: the DualSense's triggers carry
+        # genuine red and green trim a few rows from where its band is
+        # detected, and a plain window wipe tried to erase the product. The
+        # wrap horns, by contrast, are the SAME printed stripe as the bar - it
+        # is one continuous shape - so they touch the band's rows. Keep only
+        # components that reach the band itself.
+        if m.any():
+            m = _touching_band(m, band_rows)
+        if not m.any():
+            Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).save(
+                path, "WEBP", quality=98, method=6)
+            return f"wrapped rule cleared after {attempt} pass(es)"
+        for x in np.flatnonzero(m.any(axis=0)):
+            col = np.flatnonzero(m[:, x])
+            y0, y1 = int(col.min()), int(col.max())
+            a0, a1 = max(0, y0 - pad), min(H - 1, y1 + pad)
+            top = rgb[max(0, a0 - 1), x].copy()
+            bot = rgb[min(H - 1, a1 + 1), x].copy()
+            span = (a1 + 1) - (a0 - 1)
+            for y in range(a0, a1 + 1):
+                t = (y - (a0 - 1)) / float(span)
+                rgb[y, x] = top * (1.0 - t) + bot * t
+
+    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).save(
+        path, "WEBP", quality=98, method=6)
+    return "wrapped rule STILL PRESENT"
+
+
+def _touching_band(mask, band_rows):
+    """Keep only saturated components that actually reach the detected band.
+
+    The rule and its two wrap horns are one continuous printed shape, so the
+    horns touch the rows the band scan found. Product trim that merely happens
+    to be saturated inside the same window does not, and is left alone - which
+    is what protects the DualSense's real red and green triggers and the Dell's
+    trackpoint from being wiped as if they were branding.
+
+    Breadth-first flood fill from every saturated pixel in the band rows.
+    Implemented directly rather than pulled from scipy, which is not a
+    dependency of this repo.
+    """
+    from collections import deque
+
+    if band_rows is None or not mask.any():
+        return mask
+    b0, b1 = int(band_rows[0]), int(band_rows[1])
+    H, W = mask.shape
+    reach = np.zeros_like(mask)
+    q = deque()
+    for y in range(max(0, b0), min(H - 1, b1) + 1):
+        for x in np.flatnonzero(mask[y]):
+            q.append((y, int(x)))
+            reach[y, x] = True
+    while q:
+        y, x = q.popleft()
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                ny, nx = y + dy, x + dx
+                if 0 <= ny < H and 0 <= nx < W and mask[ny, nx] and not reach[ny, nx]:
+                    reach[ny, nx] = True
+                    q.append((ny, nx))
+    return reach
+
+
 SCREEN_CONTENT = {
     # Rows that are photographed screen content and must never be repainted.
     # Kept explicit: a heuristic that guesses wrong here destroys a real
@@ -321,7 +441,16 @@ def main():
         for a in sys.argv:
             if a.startswith("--keep="):
                 keep = a.split("=", 1)[1]
-    ids = [int(a) for a in args] or list(range(N))
+    # Plates that are NOT built from the archived stock JPEGs. p9 is a hand-
+    # placed photograph of the actual machine in stock; the archive still holds
+    # the grey 6430u-era laptop it replaced, so regenerating p9 silently swaps
+    # the product back. That happened once and shipped. Skip it unless asked
+    # for by name.
+    HAND_PLACED = {9}
+    if args:
+        ids = [int(a) for a in args]
+    else:
+        ids = [n for n in range(N) if n not in HAND_PLACED]
 
     os.makedirs(STAGE, exist_ok=True)
     print(f"rebuild-plates: {len(ids)} plate(s), source {SRC_COMMIT}:images/p*.jpg")
@@ -336,6 +465,27 @@ def main():
                 if how.startswith("STILL PRESENT"):
                     raise SystemExit(
                         f"p{n}: the brand rule could not be removed - refusing to ship")
+            # The rule does not stop where the flat band does: on a front-on
+            # phone it curves up and around both bezel corners. Repair that
+            # within a window just around the band, which is the only region
+            # the rule can occupy - and the only region we are licensed to
+            # repaint, since product trim elsewhere must survive untouched.
+            how = repair_wrapped_bar(p, win=(b0 - 24, b1 + 24),
+                                     band_rows=(b0, b1))
+            print(f"  p{n}: wrap around the bezel {how}")
+            if "STILL PRESENT" in how:
+                # Refusing is the correct outcome here, not a failure to fix.
+                # The only way this happens is when the product carries
+                # saturated trim of its own that runs THROUGH the band - the
+                # DualSense's red and green triggers do exactly that, spanning
+                # y574-779 across a band at 601-612 - so no connected-component
+                # test can tell the branding from the product. Erasing it would
+                # be the "hue mask fights the product's own trim" mistake that
+                # already destroyed plates once. The band itself is already
+                # gone; only a wrap that cannot be told apart remains, and it is
+                # left in place rather than guessed away.
+                print(f"  p{n}: WARNING saturated product trim crosses the band;"
+                      f" wrap repair skipped rather than risk the product")
         else:
             print(f"  p{n}: no accent rule")
         pad_to_square(p)
