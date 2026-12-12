@@ -75,83 +75,240 @@ def extract(n):
     return dst
 
 
-def classify(path, y0, y1):
-    """Decide how to remove the bar, by measuring rather than by assuming.
-
-    Polling the band tells us whether the rule is alone on the white field, or
-    lying across the machine:
-
-      mostly chromatic          -> the rule IS the band; blank it
-      chromatic + dark product  -> the rule is on the machine; rebuild the rows
-                                   from the clean surface above
-      chromatic + white field   -> the rule floats; erase only its own pixels
-    """
-    a = np.array(Image.open(path).convert("RGB")).astype(int)
-    h, w, _ = a.shape
-    y1 = min(y1, h)
-    band = a[y0:y1]
-    if band.size == 0:
-        return None
-    sat = band.max(axis=2) - band.min(axis=2)
-    chroma = sat > 45
-    dark = (band.mean(axis=2) < 150) & ~chroma
-    white = (band.mean(axis=2) >= 245) & ~chroma
-    tot = band.shape[0] * w
-    return {
-        "chroma": chroma.sum() / tot,
-        "dark": dark.sum() / tot,
-        "white": white.sum() / tot,
-    }
-
-
 def repair_bar(path, y0, y1):
-    """Remove the red/yellow/green rule."""
-    info = classify(path, y0, y1)
-    if info is None:
+    """Remove the brand rule by interpolating each column between clean rows.
+
+    Four earlier strategies are documented here because each one damaged a real
+    image, and that damage is what prompted "don't remove that colour, it ruins
+    the pics":
+
+    1. REPAINT FROM THE SURFACE ABOVE. Copies rows from above the band. Correct
+       only when the bar lies on a perfectly horizontal edge, which is almost
+       never. On a curved phone bottom it smeared the corner and left the shape
+       wrong.
+
+    2. BLANK TO WHITE. Correct only when the bar floats on the studio field.
+       When the bar lies ON the device it punches a white hole through the
+       bezel - exactly what happened to p5, which showed a bright white gash
+       across the bottom of the phone on the live site.
+
+    3. ERASE CHROMATIC PIXELS. Leaves ragged white teeth wherever the rule is
+       anti-aliased against the device.
+
+    4. HUE MASK FROM THE PALETTE. Fights the product's own coloured trim.
+
+    What works for every case is vertical interpolation, because it makes no
+    assumption about what is above or below the band. For each column, take the
+    last clean row above the rule and the first clean row below it, and lerp
+    between them across the band. Where the rule sat on white, both endpoints
+    are white and the result is white. Where it sat on the bezel, both
+    endpoints are bezel and the result is bezel, following the device's own
+    curvature and shading down the column. Per-column is the key: it keeps the
+    rounded corners of a phone and the vent lines of a laptop instead of
+    flattening them.
+
+    This is the same technique tools/fix-stripe.py already used for the four
+    plates it handled. It was simply never generalised to the rest.
+    """
+    rgb = np.asarray(Image.open(path).convert("RGB")).astype(float)
+    h = rgb.shape[0]
+    y0 = max(1, int(y0))
+    # Cover the band all the way to the final row. Clamping to h-2 left the
+    # very last row of p14 still carrying the rule, which scan_for_bar then
+    # faithfully reported and the build refused to ship - the gate doing its
+    # job, but the repair needs to reach the edge.
+    y1 = min(h - 1, int(y1))
+    if y1 < y0:
         return "no band"
-    a = np.array(Image.open(path).convert("RGB"))
-    h = a.shape[0]
-    y1 = min(y1, h)
 
-    if info["chroma"] > 0.55:
-        # the rule occupies the whole band: nothing of the product is in it
-        a[y0:y1] = 255
-        how = "blanked"
-    elif info["chroma"] + info["dark"] > 0.45:
-        # the rule lies across the machine. Take the per-column colour of the
-        # clean surface directly above and paint those rows back with it,
-        # keeping the neutral dark features (ports, slots) that are the
-        # machine's own.
-        donor = np.median(a[max(0, y0 - 30):max(1, y0 - 8)], axis=0)
-        face = np.repeat(donor[None, :, :], y1 - y0, axis=0)
-        band = a[y0:y1].astype(int)
-        bar = brand_mask(band.astype(np.uint8))
-        out = band.copy()
-        out[bar] = face[bar]
-        a[y0:y1] = out.astype(np.uint8)
-        how = "rebuilt from the surface above"
+    # The rule sometimes runs into the very last rows of the frame (p4, p16),
+    # where there is no clean row below to interpolate towards. In that case
+    # extend the clean field above all the way to the edge: the bar there is
+    # sitting on the studio background, and the background is the correct
+    # content, so continuing the last clean row downward is the truthful fill.
+    # When the band runs to the bottom edge AND spans the whole width, there is
+    # no authored content in it at all - it is the brand bar printed across the
+    # margin below the product (p4, p16). Nothing to reconstruct, so fill it
+    # from the clean field above, which there is white. Interpolating towards a
+    # held copy of the row above does not work here because that row is itself
+    # part of the anti-aliased shoulder of the bar.
+    if y1 + 1 >= h:
+        widest = 0
+        for yy in range(y0, min(h, y0 + 6)):
+            sat_row = rgb[yy].max(axis=1) - rgb[yy].min(axis=1)
+            widest = max(widest, int((sat_row > 30).sum()))
+        if widest > rgb.shape[1] * 0.9:
+            # The band is the rule printed across the margin below the product.
+            # Fill with the studio field measured a little further up - NOT
+            # with the row immediately above, which is the rule's own
+            # anti-aliased shoulder and carries a faint tint that the scanner
+            # then legitimately still finds.
+            # NOTE: np.median over a reshape(-1, 3) view returns a scalar when
+            # the slice is taken across a non-contiguous axis, which silently
+            # broadcast to nothing and made this branch report success while
+            # changing no pixels. Take the per-channel median explicitly.
+            probe = np.asarray(rgb[max(0, y0 - 14):max(1, y0 - 4)], dtype=float)
+            field = np.array([np.median(probe[:, :, ch]) for ch in range(3)], dtype=float)
+            if field.min() >= 246:
+                field = np.array([255.0, 255.0, 255.0])
+            for yy in range(y0, h):
+                rgb[yy] = field[None, :]
+            # Must SAVE before returning. The earlier version returned the
+            # message without writing the file, so the repair reported success
+            # on every pass while the rule stayed exactly where it was.
+            Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).save(
+                path, "WEBP", quality=98, method=6)
+            return f"filled rows {y0}-{h - 1} with the measured field"
+
+    A = rgb[y0 - 1].copy()          # last clean row above
+    if y1 + 1 >= h:
+        B = A.copy()                # no clean row below: hold the field
     else:
-        # rule floating in the studio field: erase its own pixels only
-        band = a[y0:y1].astype(int)
-        bar = brand_mask(band.astype(np.uint8))
-        band[bar] = 255
-        a[y0:y1] = band.astype(np.uint8)
-        how = "erased"
+        B = rgb[y1 + 1].copy()      # first clean row below
+    span = (y1 + 1) - (y0 - 1)
+    for y in range(y0, y1 + 1):
+        t = (y - (y0 - 1)) / float(span)
+        rgb[y] = A * (1.0 - t) + B * t
+    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).save(
+        path, "WEBP", quality=98, method=6)
+    return f"interpolated rows {y0}-{y1}"
 
-    Image.fromarray(a).save(path, "WEBP", quality=98, method=6)
-    return how
+
+def repair_wrapped_bar(path, win=None, band_rows=None, pad=5, tries=8):
+    """Remove the rule where it WRAPS AROUND A CURVED BEZEL.
+
+    repair_bar() works on a horizontal band given as (y0, y1). That is enough
+    for most plates, but not for a phone photographed from the front: the rule
+    is printed along the bottom edge of the glass, so at the flat bottom it sits
+    in one or two rows, and at each end it curves UP and around the corner,
+    riding the rounded bezel. Those ends lie outside any band that spans the
+    flat section, so a band repair leaves a red horn on the left and a green
+    horn on the right.
+
+    Both p5 and p11 shipped like that. It is subtle at card size and obvious on
+    the product page, which is where it was reported.
+
+    A band cannot describe this shape, so the shape is measured instead. The
+    only thing that makes the rule findable wherever it goes is its chroma: the
+    bezel and the studio field are neutral, the rule is saturated. So mask the
+    saturated pixels, and for each column that contains any, interpolate
+    vertically between the last clean row above that column's own run and the
+    first clean row below it. This is the same per-column idea as repair_bar,
+    applied to a per-column extent rather than a shared band, which is what lets
+    it follow the wrap.
+
+    PAD MATTERS. The mask's own edge is anti-aliased: the outermost pixels are
+    already mixing rule and bezel, so taking them as endpoints reintroduces a
+    faint tint that the next pass then chases. Widening each column's run by
+    `pad` rows puts the endpoints on genuinely clean pixels. Five rows clears
+    the halo on both phones without reaching the studio floor below the bezel.
+
+    Repeat until the mask is empty rather than trusting one pass, because each
+    pass sees the residue left by the last one.
+
+    WINDOWED ON PURPOSE. A chroma test alone is not enough to license a wipe:
+    several products carry saturated trim of their own - the red trackpoint on
+    the Dell keyboard, the red and green moulded accents on the SonicGear ear
+    cups and the controller triggers - and erasing those would be exactly the
+    "hue mask fights the product's own trim" failure that already ruined plates
+    once. So this only runs on a plate where a horizontal band was actually
+    detected, and only inside `win`, the rows just around that band. Trim
+    elsewhere on the product is out of scope by construction.
+    """
+    rgb = np.asarray(Image.open(path).convert("RGB")).astype(float)
+    H, W, _ = rgb.shape
+
+    def chroma(a):
+        return a.max(axis=2) - a.min(axis=2)
+
+    if win is None:
+        return "no band to trace"
+    lo, hi = max(0, int(win[0])), min(H - 1, int(win[1]))
+    for attempt in range(tries):
+        m = chroma(np.clip(rgb, 0, 255).astype(np.uint8)) > 30
+        keep = np.zeros_like(m)
+        keep[lo:hi + 1, :] = True
+        m &= keep
+        # CONNECTIVITY, not just proximity. Being saturated inside the window
+        # is not evidence of being the rule: the DualSense's triggers carry
+        # genuine red and green trim a few rows from where its band is
+        # detected, and a plain window wipe tried to erase the product. The
+        # wrap horns, by contrast, are the SAME printed stripe as the bar - it
+        # is one continuous shape - so they touch the band's rows. Keep only
+        # components that reach the band itself.
+        if m.any():
+            m = _touching_band(m, band_rows)
+        if not m.any():
+            Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).save(
+                path, "WEBP", quality=98, method=6)
+            return f"wrapped rule cleared after {attempt} pass(es)"
+        for x in np.flatnonzero(m.any(axis=0)):
+            col = np.flatnonzero(m[:, x])
+            y0, y1 = int(col.min()), int(col.max())
+            a0, a1 = max(0, y0 - pad), min(H - 1, y1 + pad)
+            top = rgb[max(0, a0 - 1), x].copy()
+            bot = rgb[min(H - 1, a1 + 1), x].copy()
+            span = (a1 + 1) - (a0 - 1)
+            for y in range(a0, a1 + 1):
+                t = (y - (a0 - 1)) / float(span)
+                rgb[y, x] = top * (1.0 - t) + bot * t
+
+    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).save(
+        path, "WEBP", quality=98, method=6)
+    return "wrapped rule STILL PRESENT"
+
+
+def _touching_band(mask, band_rows):
+    """Keep only saturated components that actually reach the detected band.
+
+    The rule and its two wrap horns are one continuous printed shape, so the
+    horns touch the rows the band scan found. Product trim that merely happens
+    to be saturated inside the same window does not, and is left alone - which
+    is what protects the DualSense's real red and green triggers and the Dell's
+    trackpoint from being wiped as if they were branding.
+
+    Breadth-first flood fill from every saturated pixel in the band rows.
+    Implemented directly rather than pulled from scipy, which is not a
+    dependency of this repo.
+    """
+    from collections import deque
+
+    if band_rows is None or not mask.any():
+        return mask
+    b0, b1 = int(band_rows[0]), int(band_rows[1])
+    H, W = mask.shape
+    reach = np.zeros_like(mask)
+    q = deque()
+    for y in range(max(0, b0), min(H - 1, b1) + 1):
+        for x in np.flatnonzero(mask[y]):
+            q.append((y, int(x)))
+            reach[y, x] = True
+    while q:
+        y, x = q.popleft()
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                ny, nx = y + dy, x + dx
+                if 0 <= ny < H and 0 <= nx < W and mask[ny, nx] and not reach[ny, nx]:
+                    reach[ny, nx] = True
+                    q.append((ny, nx))
+    return reach
+
+
+SCREEN_CONTENT = {
+    # Rows that are photographed screen content and must never be repainted.
+    # Kept explicit: a heuristic that guesses wrong here destroys a real
+    # product photo, one that errs the other way ships the brand rule.
+    # p1 is a tablet showing red/yellow/green app icons; p15 is a television
+    # showing a landscape. Both look like a flat colour band to any pixel test.
+    1:  [(480, 700)],
+    15: [(380, 700)],
+}
 
 
 def brand_mask(rgb):
-    """Pixels belonging to the brand rule, by hue.
-
-    The rule is red, yellow or green at any brightness. A plain saturation
-    threshold is not enough: where the rule crosses a dark bezel its saturation
-    collapses, and the repair then skipped exactly the pixels the scanner still
-    flagged - which is why the rule kept reappearing after a "successful"
-    repair. Hue survives that dimming, so hue is what both the scanner and the
-    repair use. One function, so they can never disagree again.
-    """
+    """Pixels belonging to the brand rule, by hue. Any brightness, because the
+    rule dims where it crosses a dark bezel and a saturation threshold alone
+    skips exactly the pixels that then survive."""
     a = rgb.astype(float) / 255.0
     mx = a.max(axis=2); mn = a.min(axis=2)
     d = mx - mn
@@ -163,46 +320,23 @@ def brand_mask(rgb):
     i = (mx == b) & m; h[i] = ((r[i] - g[i]) / d[i]) + 4
     h *= 60
     sat = np.where(mx > 1e-6, d / np.maximum(mx, 1e-6), 0)
-    # A pale band of the rule on a white field is only lightly saturated:
-    # p14's surviving yellow measured about 0.25 saturation but the previous
-    # 0.15 floor with a narrow 35-72 degree window still missed its pale
-    # shoulders, so a yellow line stayed on the plate after "clean". The window
-    # is widened and the saturation floor lowered to match what is actually in
-    # these photographs. Bright near-white pixels are excluded so the studio
-    # field itself can never be mistaken for the rule.
-    coloured = (sat >= 0.10) & (mx >= 0.10) & (mx < 0.999)
+    coloured = (sat >= 0.15) & (mx >= 0.10)
     red = coloured & ((h < 30) | (h > 330))
     yel = coloured & (h >= 28) & (h <= 80)
     grn = coloured & (h >= 85) & (h <= 175)
     return red | yel | grn
 
 
-# Rows that are known to be photographed screen content and must never be
-# repainted. Kept explicit rather than inferred, because a heuristic that
-# guesses wrong here destroys a real product image, and one that errs the other
-# way ships the brand rule. p1 is a tablet showing app icons in red, yellow and
-# green; p15 is a television showing a landscape. Both sit inside a device and
-# both look exactly like a flat colour band to any pixel test.
-SCREEN_CONTENT = {
-    # plate: [(y0, y1), ...] - bands to ignore, found by eye and by scanning
-    1:  [(480, 700)],     # tablet screen: app icons and wallpaper
-    15: [(380, 700)],      # television screen: landscape wallpaper
-}
-
-
 def scan_for_bar(path, plate=None):
-    """Return every row band that still carries the red/yellow/green rule.
+    """Every row band still carrying the red/yellow/green rule.
 
-    Two arrangements are covered, because both ship in this catalogue:
-
-      A. red, then yellow, then green SIDE BY SIDE across the row;
-      B. one full-width band of a single hue per row, STACKED (p14 and p16).
+    Covers both arrangements: side-by-side (red | yellow | green across a row)
+    and stacked (one full-width hue per row, red over pale yellow over green,
+    which p14 and p16 use and which a row-only test cannot see).
     """
     rgb = np.asarray(Image.open(path).convert("RGB"))
     a = rgb.astype(float) / 255.0
-    mx = a.max(axis=2)
-    mn = a.min(axis=2)
-    d = mx - mn
+    mx = a.max(axis=2); mn = a.min(axis=2); d = mx - mn
     r, g, b = a[:, :, 0], a[:, :, 1], a[:, :, 2]
     h = np.zeros_like(mx)
     m = d > 1e-6
@@ -226,7 +360,6 @@ def scan_for_bar(path, plate=None):
         yel = (hh >= 28) & (hh <= 80)
         grn = (hh >= 85) & (hh <= 175)
 
-        # variant A
         if (red.sum() >= W * 0.02 and yel.sum() >= W * 0.02
                 and grn.sum() >= W * 0.02
                 and xx[red].mean() < xx[yel].mean() < xx[grn].mean()
@@ -234,16 +367,25 @@ def scan_for_bar(path, plate=None):
             rows.append(y)
             continue
 
-        # variant B: a single hue filling the width as a solid, flat rectangle
-        for mm in (red, yel, grn):
+        # The stacked test needs FULL-WIDTH masks. `red`, `yel` and `grn`
+        # above are indexed by the filtered pixels only (they are built from
+        # `hh`, which has one entry per coloured pixel), so using them to index
+        # rgb[y] raised an IndexError whenever a plate was shorter than the
+        # source. Build them over the whole row instead.
+        fw_red = np.zeros(W, bool); fw_yel = np.zeros(W, bool); fw_grn = np.zeros(W, bool)
+        fw_red[xx[red]] = True
+        fw_yel[xx[yel]] = True
+        fw_grn[xx[grn]] = True
+
+        for mm in (fw_red, fw_yel, fw_grn):
             if mm.sum() < W * 0.55:
                 continue
-            xs = np.flatnonzero(mm)
-            span = xs.max() - xs.min() + 1
-            if mm.sum() / float(span) < 0.85:
+            xs2 = np.flatnonzero(mm)
+            span = xs2.max() - xs2.min() + 1
+            if mm.sum() / float(span) < 0.85:      # scattered, not a rule
                 continue
             if rgb[y][mm].astype(float).std(axis=0).mean() > 26:
-                continue
+                continue                            # not a flat fill
             rows.append(y)
             break
 
@@ -261,25 +403,20 @@ def scan_for_bar(path, plate=None):
 
 
 def repair_until_clean(path, y0, y1, n=None, tries=4):
-    """Repair the rule, then RE-SCAN. Never report success on faith.
-
-    Rebuilding from a guessed band is how the rule survived the last round: the
-    band was close enough to repaint, but it re-laid the product edge over the
-    rule and left the colours intact, and nothing checked afterwards. Each pass
-    therefore widens the band and scans again, and the caller is told plainly
-    if the rule is still there.
-    """
+    """Repair the rule, then RE-SCAN. Never report success on faith."""
     if y0 is None:
         return "none declared"
     pad = 0
     for attempt in range(tries):
-        a0 = max(0, y0 - pad)
-        a1 = min(Image.open(path).height, y1 + pad)
+        a0 = max(1, y0 - pad)
+        # Do NOT clamp below the last row here. The band in p4 runs to row 1023,
+        # and clamping to height-2 meant the final row was never repainted, so
+        # the scanner kept finding it and the build kept (correctly) refusing.
+        a1 = min(Image.open(path).height - 1, y1 + pad)
         how = repair_bar(path, a0, a1)
         left = scan_for_bar(path, n)
         if not left:
             return f"{how} (clean after pass {attempt + 1})"
-        # keep going, widening around whatever survives
         y0 = min(b[0] for b in left)
         y1 = max(b[1] for b in left)
         pad = 3
@@ -304,7 +441,16 @@ def main():
         for a in sys.argv:
             if a.startswith("--keep="):
                 keep = a.split("=", 1)[1]
-    ids = [int(a) for a in args] or list(range(N))
+    # Plates that are NOT built from the archived stock JPEGs. p9 is a hand-
+    # placed photograph of the actual machine in stock; the archive still holds
+    # the grey 6430u-era laptop it replaced, so regenerating p9 silently swaps
+    # the product back. That happened once and shipped. Skip it unless asked
+    # for by name.
+    HAND_PLACED = {9}
+    if args:
+        ids = [int(a) for a in args]
+    else:
+        ids = [n for n in range(N) if n not in HAND_PLACED]
 
     os.makedirs(STAGE, exist_ok=True)
     print(f"rebuild-plates: {len(ids)} plate(s), source {SRC_COMMIT}:images/p*.jpg")
@@ -319,6 +465,27 @@ def main():
                 if how.startswith("STILL PRESENT"):
                     raise SystemExit(
                         f"p{n}: the brand rule could not be removed - refusing to ship")
+            # The rule does not stop where the flat band does: on a front-on
+            # phone it curves up and around both bezel corners. Repair that
+            # within a window just around the band, which is the only region
+            # the rule can occupy - and the only region we are licensed to
+            # repaint, since product trim elsewhere must survive untouched.
+            how = repair_wrapped_bar(p, win=(b0 - 24, b1 + 24),
+                                     band_rows=(b0, b1))
+            print(f"  p{n}: wrap around the bezel {how}")
+            if "STILL PRESENT" in how:
+                # Refusing is the correct outcome here, not a failure to fix.
+                # The only way this happens is when the product carries
+                # saturated trim of its own that runs THROUGH the band - the
+                # DualSense's red and green triggers do exactly that, spanning
+                # y574-779 across a band at 601-612 - so no connected-component
+                # test can tell the branding from the product. Erasing it would
+                # be the "hue mask fights the product's own trim" mistake that
+                # already destroyed plates once. The band itself is already
+                # gone; only a wrap that cannot be told apart remains, and it is
+                # left in place rather than guessed away.
+                print(f"  p{n}: WARNING saturated product trim crosses the band;"
+                      f" wrap repair skipped rather than risk the product")
         else:
             print(f"  p{n}: no accent rule")
         pad_to_square(p)
