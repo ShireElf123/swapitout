@@ -249,21 +249,140 @@ not known to work.
   `<main>`. Measured gap between consecutive sections, 15 pairs each:
   40/40 at 390 and 768, 56 at 1280, 63 at 1440, 68 at 1920 - **1.00x spread at
   every width**.
-- **F05 is mitigated, not solved.** The `.p .im img` well went 88% → 94%, and
-  the category tiles were rebuilt, but the underlying spread in the *product
-  plate* renderings is inherent: measured product bounding-box geometric mean
-  runs 546px (p13, Xbox) to 852px (p4, Canon) — a **1.56× spread**, 1.71× on
-  sqrt(area). Every plate fills 88% of its *longest* side, which guarantees no
-  crop but says nothing about apparent area, so a 16:5 console reads smaller
-  than a 1:1 camera. Equalising the area was attempted and reverted: it forces
-  wide objects past the 92% longest-side ceiling and tall objects below 84%
-  (5 of 18 plates failed the plate audit), and it requires resizing source
-  photographs, which is prohibited. The honest statement is that the worst
-  case is better than before but the spread is still visible when you put
-  p13 next to p4.
-- **The 2.01 MB of base64 product data is still render-blocking.** Deliberate,
-  documented, unchanged.
+- **F05 is mitigated and measured, not solved.** The `.p .im img` well went
+  88% → 94% → **98%**, the largest value that still keeps every plate's own
+  content inside the frame. Measured at the rendered size of 212px across all
+  18 plates, the tightest plate (`p1`) keeps **12px of margin on every side**,
+  and `npm run audit:crop` fails the build if any subject pixel ever touches
+  the frame edge.
+
+  The underlying spread is real and cannot be closed from CSS. Measured ink
+  area per plate — not a bounding box, but the fraction of the well actually
+  covered by the subject — runs **19.3% to 61.8%, a 3.20× spread** (geometric
+  mean of the subject box: 1.72×). The mean is now 41.8%, up from 38.4%.
+
+  Why it cannot be equalised: every plate is scaled to fill the same fraction
+  of its *longest* side, so a 16:5 console gets a short height while a 1:1
+  camera fills both axes. Equalising ink area requires pushing wide plates past
+  the crop ceiling — the lowest common area that respects it is **27.1%**, set
+  by `p17`, so the entire grid would have to shrink from a 41.8% mean to 27.1%
+  to fix a ratio. And a uniform scale cannot change a ratio at all, by
+  definition; it only moves absolute size. The honest statement: the worst case
+  is measurably better than at 88%, the 3.20× spread remains, and putting `p13`
+  next to `p4` still shows it.
+- **The page is 295 KB, inlined in a single file.** The 2.95 MB of base64
+  product data that was render-blocking in Round 22 is gone; images are 42
+  file requests plus one hero preload. The single-file structure is
+  deliberate — it removes 42 round trips on the Edenvale counter's connection.
 - **Safe-area insets are still only simulated.** They are wired
   (`env(safe-area-inset-*)`) but not verified on hardware.
 - **`p6` retains a slightly overscanned app-tile row** at the bottom of the
   monitor. It is a real UI element in the photograph, not an artefact.
+
+---
+
+## Round 23 — the failures that were invisible to every check I had
+
+Everything below was found in this round, in code that had already passed the
+full suite. They are grouped because they share one cause: **every audit in
+this repo was structural, and these were all pixel defects.** The markup was
+correct in all three cases.
+
+### The deal tile had a cropped photograph  ▸ FIXED
+
+Stage 2 sets `.grid .ptile .ptile-shot img{height:100%;width:auto;
+object-fit:contain}`. `height:100%` on an image sizes the *element* to the
+cell — it does not fit the picture into it. A square 1024px plate became a
+**614×614 element inside a 614×338 cell**, so the bottom third of the camera
+was cut off, and the cell then grew to match, taking the tile to 650px tall
+with the copy floating in dead space.
+
+`max-height:100%` did not help, because inside an auto-height grid cell the
+percentage resolves against the very thing it is meant to constrain. I proved
+that with a Node probe: setting `maxHeight` to the cell's 614px changed
+nothing, because the image was sizing the cell, not the reverse.
+
+Fixed with the pattern that cannot overflow: a definite cell with an
+absolutely-positioned image inside it and `object-fit:contain`. Tile
+650px → 330px, plate fills its column, nothing clipped.
+
+Worth recording: before finding the real cause I deleted a 4067-character
+composition block I had written, because `.ptile` **already had** a two-column
+Stage-2 rebuild and I had duplicated it. Writing a second composition for a
+component that already has one is how a codebase ends up with both.
+
+### The product grid left half a row empty  ▸ FIXED
+
+`grid-column:span 2` at 4 and 5 columns meant the final row was half empty —
+the same unbalanced-last-row fault as the category grid. Solved rather than
+guessed: with 18 cards and the tile placed 6th, rows divide evenly only when
+the tile's span equals the column count. It now spans 2/3/4/5 and every row
+closes. Measured flush at 14 widths, 360 → 1920.
+
+Also fixed: the tablet band started at 769px while the grid switches to 3
+columns at 768, so exactly 768px got a 2-of-3 tile.
+
+### The banner showed no product, then had unreadable copy  ▸ FIXED
+
+"Console plus two pads" sits over a 600×1440 **portrait** photograph of a
+white Xbox, in a landscape box, at `object-position:center 30%`. The visible
+band was the top of the source — brick wall. At 768px the box showed 19% of
+the source height and that 19% contained no console.
+
+Aiming the crop at the console then put 12px white body copy on a near-white
+product: **2.1:1**. The `:after` scrim faded to `.34` at 68% — precisely the
+copy band — because it existed to reveal the product, and this product is
+light. Revealing it and reading text over it are in direct conflict until the
+scrim moves.
+
+The fix is the crop, not a darker photograph. The source runs dark/light/dark
+vertically — wall, white console, dark stone counter — and the copy sits at the
+bottom, so anchoring the crop to the bottom puts the counter behind the text
+and the console above it. `object-position:center 100%` (92% in the 768–1023
+band, where the box is widest and the slice thinnest), with a copy-block scrim
+that is strong at the headline and fades out before the photograph.
+
+### `npm run audit:all` had been exiting 1 in a clean shell  ▸ FIXED
+
+It called `node tools/audit-images.js` directly. That script launches Chromium,
+which needs `LD_LIBRARY_PATH` for its bundled NSS. In my shell the variable was
+exported by hand, so the gate was green; in a clean shell it was red, and
+`&&` chains had been masking it. It now calls the npm script, which sets the
+path itself. **The aggregate gate went from "green if you happen to have the
+variable set" to a real pass/fail.**
+
+### New: `npm run audit:contrast`
+
+Screenshots each banner, crops to each text block, takes the **median** pixel
+(the glyphs cover a minority of a line, so the median is the backdrop) and
+computes WCAG contrast against the text colour — 24 blocks across
+390/768/1440, AA thresholds (3:1 large, 4.5:1 body). Median, not mean, because
+a mean over a text region measures a blend of the letters and the background.
+
+It was verified in **both** directions before being trusted: with the scrim
+removed it reports 6 failures (headline 1.45:1, body 1.65:1, kicker 1.00:1);
+with the fix, 0.
+
+Writing it failed twice, and both faults are recorded in the file:
+
+- It first re-found elements **by CSS selector**. With duplicate selectors it
+  measured a different element than it had found — a check that prints a
+  number and cannot be right.
+- It then passed **viewport-relative** rects into a clip that behaved
+  differently between runs: the same element reported dark grey once and pure
+  white the next. It now screenshots the banner element and crops by offsets
+  measured in the same frame of reference.
+
+### Still open, stated plainly
+
+- **F05's 3.20× ink-area spread** — measured, documented above, not fixable
+  from CSS without shrinking the whole grid.
+- **Safe-area insets** are wired but only simulated, still not verified on
+  hardware.
+- **The `.pz` hero phone mockup** measures 0×0 at 390px against 43% of the
+  hero at 1440 — it is hidden on a phone, which may be intended, but it is
+  unverified rather than confirmed.
+- **`#product/` banners** still render after the `.bn` strip rather than
+  before it.
+- **`!important` layering debt** — 249 candidates; a wholesale removal produced
+  2288 diffs, so it is being retired per-component, not in one sweep.
