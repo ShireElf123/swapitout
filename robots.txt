@@ -1,0 +1,5 @@
+# SWAPITOUT - buy, sell and swap pre-owned tech, Edenvale
+User-agent: *
+Allow: /
+
+Sitemap: https://swapitout-wheat.vercel.app/sitemap.xml

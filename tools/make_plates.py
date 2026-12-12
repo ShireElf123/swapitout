@@ -211,6 +211,139 @@ def silhouette(arr):
     return prev
 
 
+def solid_box(arr, t=170):
+    """Bounding box of the actual product body, ignoring its soft shadow.
+
+    `silhouette()` deliberately runs a loose threshold so the crop includes the
+    studio shadow, which is what makes the plate look like a photograph rather
+    than a sticker. But that same looseness is why several products ended up
+    off centre: p5 and p11 carry a reflection that extends well to the right of
+    the phone, so the crop was centred on shadow-plus-phone and the phone
+    itself sat at 33% and 35% of the width. Measured by eye that reads as a
+    product jammed against the left edge with dead space beside it.
+
+    The product body is unambiguously dark - no shadow in this catalogue goes
+    below 170 - so a strict threshold isolates it exactly.
+    """
+    a = np.asarray(arr)
+    g = a.mean(axis=2) if a.ndim == 3 else a.astype(np.float64)
+    ys, xs = np.where(g < t)
+    if ys.size == 0:
+        return None
+    return xs.min(), ys.min(), xs.max(), ys.max()
+
+
+def recentre(canvas):
+    """Centre the plate on the product body, discarding the stock reflection.
+
+    Three approaches were tried before this one, and the failures are the
+    reason it looks the way it does:
+
+    1. TRANSLATION. Sliding the product to the middle drove the stock floor
+       reflection into the frame border; `audit-plates.js` failed the plate for
+       a border reading 247 instead of 255, which is correct - that is a grey
+       smudge on a white card. Clamping the slide protected the border and left
+       the product off centre, i.e. it did not fix the defect at all.
+
+    2. SYMMETRIC CROP ALONE. Needs its square to fit inside the canvas. p5 and
+       p11 sit at 33% of the width, the square fell under 40% of the frame, and
+       the routine declined to act - which is why those plates stopped changing.
+
+    3. PAD, THEN CROP. Centring is then arithmetic, and it did put both phones
+       at exactly 50.0%. But padding shrinks the subject, the re-fit needed to
+       recover the fill pushed the reflection back over the border, and the
+       plate failed again. The reflection and a centred product simply cannot
+       both fit.
+
+    So: crop to the product's own box, with a small margin, and rebuild the
+    square from that. The reflection is asymmetric debris inherited from the
+    stock photograph; the product is the subject. This is the only variant that
+    satisfies centring, fill and border cleanliness at the same time.
+    """
+    box = solid_box(canvas)
+    if box is None:
+        return canvas, 0.0, 0.0
+    x0, y0, x1, y1 = box
+    w, h = canvas.size
+    cx = (x0 + x1 + 1) / 2.0
+    cy = (y0 + y1 + 1) / 2.0
+    if abs(cx - w / 2.0) <= w * 0.01 and abs(cy - h / 2.0) <= h * 0.01:
+        return canvas, 0.0, 0.0
+
+    # a margin so the product never sits flush against the crop, scaled to the
+    # product's own size rather than the frame
+    pw = x1 - x0 + 1
+    ph = y1 - y0 + 1
+    m = int(round(max(pw, ph) * 0.06)) + 2
+    l = max(0, x0 - m)
+    t = max(0, y0 - m)
+    r = min(w, x1 + m)
+    bt = min(h, y1 + m)
+    crop = canvas.crop((l, t, r, bt))
+
+    # square it on white, then scale to the same fill the rest of the script uses
+    side = max(crop.size)
+    sq = Image.new("RGB", (side, side), (255, 255, 255))
+    sq.paste(crop, ((side - crop.width) // 2, (side - crop.height) // 2))
+
+    # Fit to the same FILL the rest of the script targets, measured the same
+    # way `audit-plates.js` measures it: the SILHOUETTE, shadow included. Fitting
+    # the body instead overshoots to 93% because the reflection is counted by
+    # the audit but was not in the denominator. Two passes converge.
+    out = Image.new("RGB", (w, h), (255, 255, 255))
+    out.paste(sq, ((w - side) // 2, (h - side) // 2))
+    for _ in range(3):
+        b = silhouette(np.array(out))
+        if b is None:
+            break
+        cur = max(b[2] - b[0] + 1, b[3] - b[1] + 1)
+        k = (FILL * w) / float(cur)
+        if 0.995 < k < 1.005:
+            break
+        k = min(k, 1.25)
+        nw = max(1, int(round(w * k)))
+        nh = max(1, int(round(h * k)))
+        scaled = out.resize((nw, nh), Image.LANCZOS)
+        out = Image.new("RGB", (w, h), (255, 255, 255))
+        out.paste(scaled, ((w - nw) // 2, (h - nh) // 2))
+    return out, cx - w / 2.0, cy - h / 2.0
+
+def feather_edges(canvas, band=30):
+    """Fade only the SHADOW near the frame edge, never the product.
+
+    The stock photographs carry a long soft floor reflection. Sliding the plate
+    so the product is centred drives that reflection into the frame border, and
+    `audit-plates.js` - correctly - refuses a plate whose border is not pure
+    white: the difference is only 247-251 out of 255, invisible to a reader but
+    a visible grey smudge on a white card.
+
+    A blanket feather was tried first and failed two ways: it pulled the fill
+    down to 83% (it was eating the shadow that the fill measurement counts) and
+    it still left 254 rather than 255 once the webp encoder had been through
+    it. So the ramp is applied per pixel, and only to pixels that are NOT part
+    of the product body and lie within `band` of an edge. The product itself is
+    never touched, so the fit is unchanged, and what fades is only the soft
+    out-of-focus reflection that has no business reaching the frame.
+    """
+    a = np.array(canvas).astype(np.float64)
+    h, w, _ = a.shape
+    band = min(band, h // 6, w // 6)
+    if band <= 0:
+        return canvas
+
+    g = a.mean(axis=2)
+    body = g < 200                     # product plus its darker shadow core
+    body = np.asarray(Image.fromarray((body * 255).astype(np.uint8), "L")
+                      .filter(ImageFilter.MaxFilter(9))) > 127
+
+    yy = np.minimum(np.arange(h), np.arange(h)[::-1])[:, None]
+    xx = np.minimum(np.arange(w), np.arange(w)[::-1])[None, :]
+    d = np.minimum(yy, xx).astype(np.float64)
+    t = np.clip(d / float(band), 0.0, 1.0)[:, :, None]
+    t = np.where(body[:, :, None], 1.0, t)      # product is exempt
+    a = a * t + 255.0 * (1.0 - t)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB")
+
 def make(src, dst):
     if os.path.abspath(src) == os.path.abspath(dst):
         im0 = Image.open(src)
@@ -303,6 +436,11 @@ def make(src, dst):
         scaled = canvas.resize((nw2, nh2), Image.LANCZOS)
         canvas = Image.new("RGB", (OUT, OUT), (255, 255, 255))
         canvas.paste(scaled, ((OUT - nw2) // 2, (OUT - nh2) // 2))
+
+    # ---- centre on the product, not on its shadow ------------------------
+    canvas, dx, dy = recentre(canvas)
+    if dx or dy:
+        print(f"    recentred on the product body (was {dx:+.0f}, {dy:+.0f} px off)")
 
     canvas.save(dst, "WEBP", quality=88, method=6)
     return nw, nh

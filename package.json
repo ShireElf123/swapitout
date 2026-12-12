@@ -11,10 +11,16 @@
     "audit": "node tools/audit-plates.js",
     "audit:ads": "node tools/audit-ads.js",
     "audit:images": "LD_LIBRARY_PATH=${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}/tmp/nsslib/lib node tools/audit-images.js",
-    "audit:all": "node tools/audit-plates.js && node tools/audit-crop.js && node tools/audit-ads.js && node tools/audit-head.js && npm run -s audit:images && npm run -s audit:contrast",
+    "audit:all": "node tools/audit-plates.js && node tools/audit-centre.js && node tools/audit-bars.js && node tools/audit-gallery.js && node tools/audit-origin.js && node tools/audit-crop.js && node tools/audit-ads.js && node tools/audit-head.js && npm run -s audit:images && npm run -s audit:contrast",
     "audit:head": "node tools/audit-head.js",
     "audit:crop": "node tools/audit-crop.js",
-    "audit:contrast": "LD_LIBRARY_PATH=${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}/tmp/nsslib/lib node tools/audit-contrast.js"
+    "audit:contrast": "LD_LIBRARY_PATH=${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}/tmp/nsslib/lib node tools/audit-contrast.js",
+    "audit:centre": "node tools/audit-centre.js",
+    "audit:bars": "node tools/audit-bars.js",
+    "rebuild:plates": "python3 tools/rebuild-plates.py",
+    "audit:gallery": "node tools/audit-gallery.js",
+    "audit:origin": "node tools/audit-origin.js",
+    "sitemap": "node tools/make-sitemap.js"
   },
   "devDependencies": {
     "sharp": "^0.35.6"
