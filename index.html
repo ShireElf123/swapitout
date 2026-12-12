@@ -2301,6 +2301,107 @@ aside button.on span{background:var(--r);color:#fff}
   .sh p{font-size:12.5px;line-height:1.45;margin-top:5px}
 }
 
+/* ===================================================================
+   ROUND 20 — STAGE 4: REVIEW CORRECTIONS
+   -------------------------------------------------------------------
+   Appended last, same as the earlier stages. These are responses to
+   defects found in review of the rendered page.
+   =================================================================== */
+
+/* ---------- 1. SAVE badge was being painted over -------------------
+   The card badge and the product photo both sat at z-index:2.
+   `.p .im img` (a positioned element at z-index 2) comes later in the
+   DOM than `.p .tag`, so the photo's white plate painted straight over
+   the red badge and only the part above the image well survived. Fix:
+   lift the badge above the photo, and let it float clear of the well so
+   it never overlaps the artwork at all. */
+.p .tag{
+  z-index:3!important;
+  top:0!important;
+  left:0!important;
+}
+.p{
+  overflow:visible;
+}
+
+/* ---------- 2. Banner / ad photographs that "look half cut" --------
+   These tiles set a dark scrim to seat light type, but three of the
+   sources are pale photographs (ad9 is a grey gradient, ad6 a light
+   street scene, ad10 a light studio shot). A dark scrim over a pale
+   photo produces the "half the tile is washed out, half is black"
+   effect, because the scrim is directionless: it only bites where the
+   photograph happens to be dark.
+
+   Fix: two-axis scrim (horizontal for left-aligned copy, vertical for
+   bottom-aligned copy) so the type always has local contrast whatever
+   the photograph does, plus a slight overall darkening so no patch of
+   the source stays at full pale brightness behind the copy. */
+
+/* full-width clearance strip — copy is centred vertically on the LEFT,
+   and its photo is a pale gradient, so it needs the strongest scrim and
+   a denser base layer than the others */
+.rad:after{
+  background:
+    linear-gradient(90deg,rgba(6,8,12,.94) 0%,rgba(6,8,12,.80) 38%,rgba(6,8,12,.30) 64%,rgba(6,8,12,.06) 86%),
+    linear-gradient(180deg,rgba(6,8,12,.20) 0%,rgba(6,8,12,.10) 50%,rgba(6,8,12,.34) 100%)!important;
+}
+/* on phones the copy runs the full width of the strip, so a left-to-right
+   scrim cannot protect it — go vertical, top to bottom */
+@media(max-width:760px){
+  .rad:after{
+    background:linear-gradient(180deg,rgba(6,8,12,.86) 0%,rgba(6,8,12,.72) 55%,rgba(6,8,12,.62) 100%)!important;
+  }
+  .rad{min-height:230px}
+}
+
+/* Tall banner. Its source (ad5) is a PORTRAIT 600x1440 shot of a WHITE
+   console. In a 300x396 tile object-fit:cover renders it 300x720 and keeps
+   a 396px window, so the default centre crop lands on the console's white
+   body — directly behind white copy at 12px. That is the "half the tile
+   looks broken" effect: legible over the dark brick above, invisible over
+   the white console below.
+
+   Fix: bias the crop to the dark brick at the top of the frame, and seat
+   the copy there too, so the type sits on the dark part of the photograph
+   and the product is still visible in the lower third. */
+/* THE half-cut bug: an earlier rule caps .vbnr .art at max-height:190px
+   (from when the banner stacked an image above its copy). Once the banner
+   became a full-bleed card, that cap survived, so the photograph filled
+   only the top of the tile and left a flat block of background under it —
+   exactly the "banner looks half cut" effect. The art has to fill. */
+.vbnr .art{max-height:none!important;height:100%!important;overflow:hidden!important}
+.vbnr .art img{object-position:center top!important;height:100%!important;max-height:none!important}
+.vbnr .vbnr-tx{top:0;bottom:auto}
+.vbnr:after{
+  background:
+    linear-gradient(180deg,rgba(8,10,16,.90) 0%,rgba(8,10,16,.74) 40%,rgba(8,10,16,.34) 68%,rgba(8,10,16,.54) 100%),
+    linear-gradient(90deg,rgba(8,10,16,.30) 0%,rgba(8,10,16,.04) 60%)!important;
+}
+
+/* landscape promo banner — copy is bottom-aligned */
+.bnr:after{
+  background:
+    linear-gradient(180deg,rgba(8,10,16,.04) 0%,rgba(8,10,16,.30) 38%,rgba(8,10,16,.74) 70%,rgba(8,10,16,.90) 100%),
+    linear-gradient(90deg,rgba(8,10,16,.42) 0%,rgba(8,10,16,.12) 52%,rgba(8,10,16,.26) 100%)!important;
+}
+
+/* in-grid ad tile — copy is bottom-aligned */
+.ad .ph:after{
+  background:
+    linear-gradient(180deg,rgba(6,8,12,.08) 0%,rgba(6,8,12,.42) 48%,rgba(6,8,12,.88) 100%)!important;
+}
+
+/* ---------- 3. 320px CTA ------------------------------------------
+   Stage 3 shrank this label to 9.5px with nowrap to stop it wrapping.
+   That was solving the symptom by making the type smaller. Instead the
+   decorative plus — which carried no meaning, the whole bar is the
+   action — is removed at narrow widths, freeing the width the label
+   actually needs. Type stays at 11px, the control stays 44px. */
+@media(max-width:360px){
+  .p .add{font-size:11px!important;letter-spacing:.03em!important;padding:12px 4px!important;min-height:44px!important}
+  .p .add .plus{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -2694,10 +2795,6 @@ function sh(h,sub,link,kick){
    ========================================================= */
 var PAGES = {};
 
-/* Featured set, shared by the homepage builder and the homepage category
-   filter so the two can never disagree about what "All" means. */
-var FEATURED = P.slice(0, 8);
-
 /* ---------- HOME ---------- */
 PAGES.home = function(){
   var slides = [
@@ -2731,11 +2828,6 @@ PAGES.home = function(){
      All three lists are derived from P, which stays the single source of
      truth: change the catalogue and the rails follow, nothing to keep in
      sync by hand. No product is removed or invented. */
-
-  /* Trending: the ten units the features do not use, cheapest first so the
-     rail reads as turnover rather than a descending price ladder. Six are
-     shown; the rest stay reachable in the catalogue below. */
-  var TRENDING = P.slice(8).sort(function(a, b){ return a.pr - b.pr; }).slice(0, 6);
 
   var art = slides.map(function(s,x){
     return '<div class="s '+s.k+' '+s.align+(x===0?' on':'')+'" data-slide="'+x+'">'
@@ -2801,7 +2893,7 @@ PAGES.home = function(){
       + '<button data-rail="rail1" data-dir="-1" aria-label="Scroll left">‹</button>'
       + '<button data-rail="rail1" data-dir="1" aria-label="Scroll right">›</button></div>'
     + '<div class="rail" id="rail1">'
-      + topRated(P, 8).map(card).join("")
+      + TOP_RATED.map(card).join("")
     + '</div></div></section>';
 
   /* stats strip */
@@ -2829,10 +2921,16 @@ PAGES.home = function(){
 
   /* ---- catalogue mesh with an advertisement inside the grid ---- */
   html += '<section class="w rv">'+sh("The whole catalogue","All "+P.length+" tested units, every one in Edenvale today.",false,P.length+" in stock")
+    /* Row of four products, THEN the full-width clearance strip, then the
+       remaining fourteen. The ad is a grid-column:1/-1 row, so it has to
+       fall on a row boundary; putting it after the first complete row
+       means a shopper meets products before any advertising, and no
+       product row is left short. */
     + '<div class="mix">'
+      + P.slice(0, 4).map(card).join("")
       + rowAd({img:"ad9", kick:"Clearance", title:"Accessories at silly money.",
                sub:"Watches, speakers, buds and power banks — while the table lasts.", go:"SHOP ACCESSORIES", href:"#shop/all"})
-      + P.map(card).join("")
+      + P.slice(4).map(card).join("")
     + '</div></section>';
 
   /* animated quote stage */
@@ -3459,6 +3557,49 @@ function starRow(n){
   for(var i=1;i<=5;i++) out += i<=Math.round(n) ? "★" : "☆";
   return '<span class="stars">'+out+'</span>';
 }
+
+/* NOTE ON ORDER: these groups must be built AFTER SEED_REVIEWS and
+   REVIEWS exist, because byRating() -> shopRating() -> getReviews()
+   reads them. Declaring them beside PAGES (earlier in the file) throws
+   "Cannot read properties of undefined" and takes the whole homepage
+   down with it. */
+
+/* ===================================================================
+   MERCHANDISING GROUPS — three disjoint sets, assigned once
+   -------------------------------------------------------------------
+   This is the only place a homepage product is assigned to a section,
+   so overlap is impossible by construction rather than by care.
+
+     TOP      the 8 highest-rated units (genuinely sorted on the same
+              rating the card prints)
+     FEATURED the next 6 in catalogue order
+     TRENDING the last 4, cheapest first
+
+   8 / 6 / 4 rather than 8 / 8 / 2: 18 products split three ways cannot
+   give three equal 8-card rails, and leaving Trending with two cards
+   would leave a half-empty row in a layout that is built on fours. 8 / 6
+   / 4 keeps the lead rail full, gives Featured a complete row and a half,
+   and gives Trending a full four-up row. The in-grid deal tile supplies
+   the eighth cell that five Trending slots would need.
+
+   All three derive from P, so the catalogue stays the single source of
+   truth and nothing has to be kept in sync by hand. Nothing is removed
+   or invented: catalogues below still show all 18.
+
+   LIMITATION, stated plainly: this site has no customer-rating dataset.
+   shopRating() derives a stable figure from the product id and price
+   (see the comment on that function). "Top rated this month" is
+   therefore a curation device, not a verified monthly customer ranking,
+   and the review counts printed beside it are seed data plus any
+   locally-written review. Repairing that needs a real review store and
+   is deliberately out of scope here. */
+var TOP_RATED = P.slice().sort(byRating).slice(0, 8);
+var TOP_IDS   = TOP_RATED.map(function(p){ return p.i; });
+var FEATURED  = P.filter(function(p){ return TOP_IDS.indexOf(p.i) < 0; }).slice(0, 6);
+var FEAT_IDS  = FEATURED.map(function(p){ return p.i; });
+var TRENDING  = P.filter(function(p){ return TOP_IDS.indexOf(p.i) < 0 && FEAT_IDS.indexOf(p.i) < 0; })
+                  .sort(function(a, b){ return a.pr - b.pr; })
+                  .slice(0, 4);
 
 /* =========================================================
    ROUTER

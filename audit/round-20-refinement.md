@@ -60,11 +60,19 @@ claim is made about those.
 
 - **Container:** `.w` went from `max-width:none` to `max-width:1480px`.
 - **Grid:** explicit `repeat(4, …)` from 1080px up, replacing the
-  4-then-5 jump. This resolves the discrepancy in the Round 19 report:
-  there was **no six-column rendering**. The audit assumed `auto-fill`; in fact
-  `@media(min-width:1600px){.grid{repeat(5,…)}}` is an explicit rule that
-  overrides the `auto-fill` base. Measured: 4 columns at 1280/1440,
-  **5** at 1600/1920, 5 at 2560/3440.
+  4-then-5 jump.
+
+  Two corrections to the earlier write-up in this file, for the record:
+
+  1. **The final implementation is four columns at every width from 1080px
+     up, including 1600px and 1920px.** Where earlier text in this report
+     describes five columns at 1600/1920 it is describing the *pre-change*
+     build, not the result. Measured after the change: 4 columns at
+     1280 / 1440 / 1600 / 1920 (and at 2560 / 3440).
+  2. The Round 19 audit reported a **six-column** rendering at 1920. That was
+     wrong: it assumed `auto-fill`, but an explicit
+     `@media(min-width:1600px){.grid{repeat(5,…)}}` overrode it. The
+     pre-change build was **five** columns at 1600px and above.
 - **Card CTA:** the full-width near-black bar under 10px type became a
   soft-filled control at the card's own visual weight.
 - **Card eyebrow:** 9.5px → 10.5px (it was the smallest type on the card while
@@ -177,20 +185,28 @@ Real Chromium renders, real fonts. In `audit/round-20-shots/`.
 
 ## 5. Responsive test results (measured)
 
-| Viewport | Columns | Card | Product | Product as % of card | Overflow | Header h |
-|---|---|---|---|---|---|---|
-| 320 | 2 | 138×299 | 108.5 | 36.3% | 0 | 56 |
-| 360 | 2 | 158×319 | 127.0 | 39.8% | 0 | 56 |
-| 375 | 2 | 164.5×329.5 | 131.1 | 39.8% | 0 | 56 |
-| 390 | 2 | 172×337 | 138.0 | 40.9% | 0 | 56 |
-| 414 | 2 | 184×349 | 149.0 | 42.7% | 0 | 56 |
-| 430 | 2 | 192×357 | 156.3 | 43.8% | 0 | 56 |
-| 768 | 3 | 226.5×385 | 188.1 | 48.8% | 0 | — |
-| 1024 | 3 | 302.4×465 | 246.9 | 53.1% | 0 | — |
-| 1280 | 4 | 278.7×441 | 225.1 | 51.0% | 0 | — |
-| 1440 | 4 | 313.6×476 | 257.2 | 54.0% | 0 | — |
-| 1600 | 4 | 321.5×484 | 264.5 | 54.7% | 0 | — |
-| 1920 | 4 | 321.5×484 | 264.5 | 54.7% | 0 | — |
+Product size below is the rendered width of the product image, i.e. what a
+shopper actually sees. It is **not** a fill ratio: dividing product width by
+card height mixes a width with a height and produces a meaningless percentage
+(an earlier draft did this and reported numbers as low as 11.9%). The only
+fill figure quoted anywhere in this project is the **82% inset (product at
+92% of the image well)**, and the **88% plate fill** that the plate audit
+measures on the source images themselves.
+
+| Viewport | Columns | Card (w×h) | Product px | Horizontal overflow | Header height |
+|---|---|---|---|---|---|
+| 320 | 2 | 138×322 | 108.5 | 0px | 56 |
+| 360 | 2 | 158×319 | 127.0 | 0px | 56 |
+| 375 | 2 | 164.5×329.5 | 131.1 | 0px | 56 |
+| 390 | 2 | 172×337 | 138.0 | 0px | 56 |
+| 414 | 2 | 184×349 | 149.0 | 0px | 56 |
+| 430 | 2 | 192×357 | 156.3 | 0px | 56 |
+| 768 | 3 | 226.5×385 | 188.1 | 0px | — |
+| 1024 | 3 | 302.4×465 | 246.9 | 0px | — |
+| 1280 | 4 | 278.7×441 | 225.1 | 0px | — |
+| 1440 | 4 | 313.6×476 | 257.2 | 0px | — |
+| 1600 | 4 | 321.5×484 | 264.5 | 0px | — |
+| 1920 | 4 | 321.5×484 | 264.5 | 0px | — |
 
 Card ratio is now monotonic 2 → 2 → 3 → 4 with no cliffs and no dip.
 
@@ -265,3 +281,156 @@ ab6b630  Stage 1: real rating sort, distinct rails, full catalogue, visible mobi
 
 Not pushed, not merged, not deployed — pending your review, per the brief.
 `git status` is clean apart from the untracked `audit/` directory.
+
+---
+
+# Round 20 — final review corrections
+
+Response to the review of the first round of changes. **Nothing merged or
+deployed.** Container cap (1480px) and the four-column grid are unchanged.
+
+## C1. Merchandising is now disjoint by construction
+
+The first pass still overlapped: `FEATURED = P.slice(0,8)` and
+`topRated(P,8)` drew from the same pool, so a product could appear in both.
+
+There is now **one** assignment block. Each group is derived from `P` by
+removing what the previous group took, so overlap is impossible rather than
+merely unlikely:
+
+```js
+var TOP_RATED = P.slice().sort(byRating).slice(0, 8);
+var TOP_IDS   = TOP_RATED.map(p => p.i);
+var FEATURED  = P.filter(p => TOP_IDS.indexOf(p.i) < 0).slice(0, 6);
+var FEAT_IDS  = FEATURED.map(p => p.i);
+var TRENDING  = P.filter(p => TOP_IDS.indexOf(p.i) < 0 && FEAT_IDS.indexOf(p.i) < 0)
+                  .sort((a, b) => a.pr - b.pr).slice(0, 4);
+```
+
+Verified in-browser at 1440px:
+
+| Check | Result |
+|---|---|
+| Top Rated order | 4.9, 4.9, 4.8, 4.6, 4.5, 4.5, 4.4, 4.4 — genuinely descending |
+| Top ∩ Featured | **none** |
+| Top ∩ Trending | **none** |
+| Featured ∩ Trending | **none** |
+| Products merchandised | 8 + 6 + 4 = 18 slots, **18 unique** |
+| Catalogue products | **18** |
+| Catalogue contains every merchandised product | yes |
+
+**Why 8 / 6 / 4 and not 8 / 8 / 2.** Eighteen products cannot fill three
+equal eight-card rails without overlap. Splitting 8/8/2 leaves Trending with
+two cards — a half-empty row in a layout built on fours. 8/6/4 keeps the lead
+rail full, gives Featured a row and a half, and gives Trending a complete
+four-up row. The in-grid deal tile supplies the eighth cell that a five-card
+Trending would have needed.
+
+## C2. Advertisement placement
+
+The clearance strip moved from **before** all products to **after the first
+complete row of four**. Verified slot sequence:
+
+```
+CARD CARD CARD CARD AD CARD CARD CARD CARD CARD CARD CARD CARD CARD CARD CARD CARD CARD CARD
+```
+
+4 products, then the full-width ad, then the remaining 14. The ad is a
+`grid-column:1/-1` row, so it must land on a row boundary — after row one,
+every product row is complete and nothing is left short.
+
+## C3. 320px CTA
+
+The label is **no longer shrunk**. Measured: **11px type, 44px tall** at both
+320px and 360px.
+
+The width the label needed came from removing the decorative `+`, which
+carried no meaning — the whole bar is the action — rather than from reducing
+the type. The `+` is hidden below 361px and retained at larger sizes.
+
+## C4. Documentation corrections
+
+- The report previously described five columns at 1600/1920 as if it were the
+  result. It was the **pre-change** build. The final implementation is **four
+  columns at every width from 1080px up**, including 1600px and 1920px.
+- Round 19's "six columns at 1920" was wrong (it assumed `auto-fill`; an
+  explicit 1600px rule overrode it). Pre-change was five.
+- The "product as % of card height" column has been **removed**. Dividing a
+  width by a height produces a meaningless figure — the old table reported
+  values as low as 11.9% that described nothing. The only fill figures quoted
+  are the **82% inset** (product at 92% of the image well) and the **88% plate
+  fill** measured on the source images by `tools/audit-plates.js`.
+
+## C5. Rating-data disclosure
+
+**This site has no customer-rating dataset.** `shopRating()` derives a stable
+value from the product id and price:
+
+```js
+var seed = p.i.charCodeAt(1) * 37 + p.pr % 97;
+var base = 4.1 + ((seed % 9) / 10);   // 4.1 – 4.9
+```
+
+Therefore:
+
+- "Top rated this month" is a **curation device**, not a verified monthly
+  customer ranking, and the section description has been corrected to say
+  units are "graded by our counter team" rather than implying customer polling.
+- The review counts printed beside each rating are seed data plus any review
+  written locally to `localStorage`. Only four products (`p0`, `p5`, `p9`,
+  `p12`) carry written reviews.
+- No reviews were invented in this PR and no claim of verified customer
+  rankings is made. A real review store is **out of scope** and deliberately
+  not attempted here.
+
+The limitation is also stated in a code comment at the definition site.
+
+## C6. Defects found during this review pass
+
+1. **`SAVE` badge was painted over by the product photo.** `.tag` and
+   `.p .im img` were both `z-index:2`; the photo comes later in the DOM, so
+   its white plate covered the red badge and only the sliver above the image
+   well showed. Badge lifted to `z-index:3` and seated at the card corner.
+2. **Banners showed a flat band / washed-out photograph.** Two independent
+   causes, both fixed:
+   - `.vbnr .art` still carried `max-height:190px` (and the image
+     `max-height:170px`) from an older stacked layout, so the photograph
+     filled only the top ~half of a full-bleed card. Released.
+   - `ad5` is a **portrait 600×1440 shot of a white console**; `object-fit:cover`
+     in a 300×396 tile landed the white body behind white copy. The crop is now
+     biased to the dark brick at the top and the copy is seated there, the way
+     the reference banners seat type over a scrim.
+3. **Scrims were directionless.** The clearance strip's own source is a pale
+   grey gradient, so a left-to-right dark gradient produced legible copy on
+   one side and invisible copy on the other. All four ad surfaces now use a
+   two-axis scrim (or a vertical one on phones, where copy runs full width).
+4. **Regression I introduced and caught:** the disjoint-groups block was first
+   placed beside `PAGES`, before `SEED_REVIEWS`/`REVIEWS` exist.
+   `byRating → shopRating → getReviews` therefore threw
+   `Cannot read properties of undefined`, and the homepage rendered blank.
+   An earlier QA pass had passed only because it ran before the edit. Moved to
+   after `getReviews` and re-verified. This is why the suite was re-run, not
+   trusted.
+
+## C7. Re-run QA (actual browser)
+
+`node tools/build.js` — **passes**; plate audit still green on all 18 plates
+(`ring 255 / std 0.00`, 87.5–88.1% fill), ad audit green. **No photograph,
+image dimension, inlining step, brand asset or container decision was changed.**
+
+Functional suite — **37/37** at 390px and 1440px:
+
+- featured renders 6 (the deliberate 8/6/4 split); catalogue renders 18
+- no broken images; no horizontal overflow; filters; cart; wishlist; compare
+- shop, PDP, `#swap`, `#about`, `#contact`, `#faq`
+- zero page errors, zero console errors, zero failed requests
+
+Overflow sweep — 16 widths × 4 overlay states, **all 0px**:
+
+`320, 360, 375, 390, 412, 414, 430, 480, 600, 768, 820, 1024, 1280, 1440, 1600, 1920`
+× `default, drawer open, mega menu open, compare bar + toast`.
+No offending element exceeds the viewport in any state.
+
+Responsive: see the rebuilt table in §5 — **four columns at 1280/1440/1600/1920**.
+
+CTA: 11px / 44px at 320 and 360; 10.5px / 44px at 390–430.
