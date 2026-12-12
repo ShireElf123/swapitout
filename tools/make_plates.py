@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""
+Build every product plate the way a marketplace builds it: the product on a
+perfectly even white field, at a constant visual weight.
+
+WHY WHITE, AND NOT A CUT-OUT
+----------------------------
+We researched this properly and the answer is conditional, not a matter of
+taste:
+
+  * a marketplace / grid that is itself white wants a white-plate JPEG;
+  * a transparent master is the right asset when the same picture must sit on
+    several *different* backgrounds (dark hero panels, pastel promo tiles);
+  * Google Merchant Center warns that a cut-out of a white or cream product can
+    be rendered on black — the Xbox One S here is exactly that case;
+  * and a white product on a white background cannot be keyed by luminance at
+    all, so any cut-out of it is a guess.
+
+Every surface this storefront actually puts a product picture on is white or
+near-white: the product card, the gallery stage, the thumbnail strip, the
+category chip, the category rail. So a cut-out buys nothing here — and it is
+what has been costing us: the old `mix-blend-mode:multiply` trick used the
+white matte as a mask, which turns light bodies grey over any non-white
+backdrop and returns a black rectangle over dark ones. That is the "see
+through / washed out" look.
+
+So: white plate, white surfaces, no blend modes. What makes the plate
+invisible is not transparency — it is that the plate and the surface behind it
+are the *same measured white*. That is what this script guarantees.
+
+WHY NOT JUST SHIP THE STOCK PHOTO
+---------------------------------
+Because the stock photos are not the same white. Measured border values on the
+current set: 255, 254, 248, 247, 239 — and the Xbox bed carries a visible grey
+vignette. Dropped onto a #fff card, each one becomes a faint grey box. So each
+plate is white-balanced against its own background:
+
+  1. sample the plate colour from the border ring;
+  2. flood from the border at that colour to find the true background;
+  3. fit a smooth quadratic surface per channel through the background samples
+     — this removes the studio vignette and any colour cast, which a flat
+     multiply cannot;
+  4. divide the image by that surface and scale so the background lands on 255;
+  5. crop to the product silhouette and re-fit it to a constant fill.
+
+Usage:  python3 tools/make_plates.py [images/pN.webp ...]
+"""
+import sys, glob, os
+from collections import deque
+
+import numpy as np
+from PIL import Image, ImageFilter
+
+OUT = 1000           # working canvas; tools/build.js downscales to 900
+FILL = 0.88          # product occupies 88% of the longest side
+PAD = 0.03           # and never comes closer than 3% to the frame
+
+
+def plate_colour(rgb):
+    """Most common colour in a border ring — what the product stands on."""
+    h, w, _ = rgb.shape
+    ring = np.concatenate([
+        rgb[0:3, :, :].reshape(-1, 3), rgb[h - 3:h, :, :].reshape(-1, 3),
+        rgb[:, 0:3, :].reshape(-1, 3), rgb[:, w - 3:w, :].reshape(-1, 3)])
+    q = (ring // 8 * 8)
+    vals, counts = np.unique(q, axis=0, return_counts=True)
+    modal = vals[counts.argmax()].astype(np.float32)
+    # Return the *mean of the real pixels* in the modal bucket, not the
+    # bucket's lower edge. Quantising to //8*8 reported a 255-white plate as
+    # 248, i.e. seven levels off, which silently made every downstream
+    # tolerance useless.
+    near = np.abs(ring.astype(np.float32) - modal).max(axis=1) <= 8
+    if near.any():
+        return ring[near].mean(axis=0).astype(np.float32)
+    return modal
+
+
+def leak_tolerance(rgb, mask, bg):
+    """How close to the plate colour a pixel may be and still count as
+    background.
+
+    This has to be adaptive, and getting it wrong is how a white product gets
+    eaten. The Xbox One S plate samples as #f0f0f0 while its perforated top
+    panel sits at #f6f8f8 — *brighter* than its own background. A fixed
+    tolerance therefore walks straight through the vents and deletes the
+    machine.
+
+    So we start tight and widen only while each extra step keeps finding
+    genuine background: newly flooded pixels must stay flat and stay on the
+    plate's own tone. The first step that pulls in anything different — the
+    panel, a shadow, an edge — is rejected and the previous tolerance kept.
+    """
+    prev = None
+    for tol in (3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 24):
+        m = background_mask(rgb, bg, tol)
+        if prev is None:
+            prev = (m, tol)
+            continue
+        added = m & ~prev[0]
+        n = int(added.sum())
+        if n < 40:                      # nothing new: tolerance has plateaued
+            return m, tol
+        px = rgb[added].astype(np.float64)
+        # the plate's own tone, allowing for a gentle studio vignette
+        if px.std() > 5.0 or np.abs(px.mean(axis=0) - bg).max() > 6.0:
+            return prev                  # this step started eating the product
+        prev = (m, tol)
+    return prev
+
+
+def background_mask(rgb, bg, tol=26):
+    """The outer background: pixels near the plate colour *connected to the
+    border*. Connectivity is what stops a light product from being eaten from
+    the inside — its pixels match the plate colour but are not reachable from
+    the edge without crossing a silhouette."""
+    d = np.abs(rgb.astype(np.int16) - bg.astype(np.int16)).max(axis=2)
+    cand = d <= tol
+    h, w = cand.shape
+    seen = np.zeros((h, w), bool)
+    q = deque()
+    for x in range(w):
+        for y in (0, h - 1):
+            if cand[y, x] and not seen[y, x]:
+                seen[y, x] = True; q.append((y, x))
+    for y in range(h):
+        for x in (0, w - 1):
+            if cand[y, x] and not seen[y, x]:
+                seen[y, x] = True; q.append((y, x))
+    while q:
+        y, x = q.popleft()
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ny, nx = y + dy, x + dx
+            if 0 <= ny < h and 0 <= nx < w and cand[ny, nx] and not seen[ny, nx]:
+                seen[ny, nx] = True; q.append((ny, nx))
+    return seen
+
+
+def flatten(rgb, mask, bg):
+    """Divide out the background's slow shading (vignette, colour cast) so the
+    field behind the product is an even 255 everywhere.
+
+    A single flat multiply — what we were doing before — leaves the vignette
+    in place: the corners stay 246 while the centre is 255, and that grey
+    corner is the box you see on a white card. A quadratic surface fit absorbs
+    the gradient instead, so the plate edge disappears into the surface."""
+    h, w, _ = rgb.shape
+    ys, xs = np.mgrid[0:h, 0:w]
+    X = np.stack([np.ones_like(xs), xs, ys, xs * xs, xs * ys, ys * ys], -1).astype(np.float64)
+    X = X.reshape(-1, 6)
+
+    # subsample the background to keep the least-squares fit cheap
+    idx = np.flatnonzero(mask.reshape(-1))
+    if idx.size > 60000:
+        idx = idx[:: max(1, idx.size // 60000)]
+    A = X[idx]
+    src = rgb.reshape(-1, 3).astype(np.float64)[idx]
+
+    field = np.empty((h * w, 3), np.float64)
+    for c in range(3):
+        coef, *_ = np.linalg.lstsq(A, src[:, c], rcond=None)
+        field[:, c] = X @ coef
+    field = field.reshape(h, w, 3)
+    # a bad fit (product covers most of the frame) must not blow the image out
+    floor = float(bg.min()) * 0.55
+    field = np.clip(field, floor, 255.0)
+
+    # Correct the BACKGROUND to a measured 255 and leave the PRODUCT exactly
+    # as photographed. Two reasons, and both were bugs we shipped:
+    #   * dividing a low-contrast surface by an interpolated field amplifies
+    #     its own noise, which is what made the Xbox's perforated top panel
+    #     blotchy;
+    #   * forcing the whole frame toward white destroys the very contrast a
+    #     white console needs. Left alone, the panel sits at ~238 against a
+    #     255 field — that 17-level step IS the edge definition.
+    gain = 255.0 / field
+    corrected = rgb.astype(np.float64) * gain
+    w = mask.astype(np.float64)[..., None]
+    # feather the seam by a few pixels so the boundary is not a hard cut
+    wimg = Image.fromarray((w[..., 0] * 255).astype(np.uint8), "L")
+    wimg = wimg.filter(ImageFilter.GaussianBlur(4))
+    w = (np.array(wimg, np.float64) / 255.0)[..., None]
+
+    out = rgb.astype(np.float64) * (1.0 - w) + corrected * w
+    return np.clip(out, 0, 255)
+
+
+def silhouette(arr):
+    """Bounding box of the solid product, at a threshold that has stopped
+    eating haze.
+
+    A single threshold cannot work across this set. p13 carries an Xbox with a
+    very soft studio shadow that touches 247 at its fringe; p11's whole plate
+    is 247 grey, so its haze survives even a 248 cut. Tightening until the box
+    stops shrinking leaves the object itself, which is what we actually want
+    to fill the frame. tools/audit-plates.js measures the same way, so the
+    generator and the audit cannot drift apart again.
+    """
+    a = np.asarray(arr)
+    g = a.mean(axis=2) if a.ndim == 3 else a.astype(np.float64)
+    prev = None
+    for t in (250, 248, 246, 244, 242, 240):
+        ys, xs = np.where(g < t)
+        if ys.size == 0:
+            break
+        cur = (xs.min(), ys.min(), xs.max(), ys.max())
+        if prev is not None:
+            if abs(max(cur[2] - cur[0], cur[3] - cur[1])
+                   - max(prev[2] - prev[0], prev[3] - prev[1])) <= 3:
+                return prev
+        prev = cur
+    return prev
+
+
+def make(src, dst):
+    if os.path.abspath(src) == os.path.abspath(dst):
+        im0 = Image.open(src)
+        if im0.size != (1024, 1024):
+            raise SystemExit(
+                f"{src} is {im0.size[0]}x{im0.size[1]} — that is an output of this "
+                "script, not a source photo. Re-running it would process an "
+                "already-processed plate and make it slowly worse. Restore the "
+                "stock photos first.")
+    im = Image.open(src)
+    if im.mode != "RGB":
+        b = Image.new("RGBA", im.size, (255, 255, 255, 255))
+        im = Image.alpha_composite(b, im.convert("RGBA")).convert("RGB")
+    rgb = np.array(im)
+
+    bg = plate_colour(rgb)
+    mask, tol = leak_tolerance(rgb, None, bg)
+    # A perforated panel on a light plate is, pixel by pixel, within tolerance
+    # of the background — so a raw flood punches thousands of one-pixel holes
+    # through the vents and the machine looks speckled and half eaten. Opening
+    # the mask (erode, then dilate) removes any background blob thinner than
+    # the structuring element while leaving the real background, which is
+    # large and connected, exactly where it was.
+    mimg = Image.fromarray((mask * 255).astype(np.uint8), "L")
+    mimg = mimg.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
+    mask = np.array(mimg) > 127
+    print(f"    plate {bg[0]:.0f}  tolerance {tol}  background {mask.mean()*100:.0f}%")
+
+    flat = flatten(rgb, mask, bg)
+
+    # Silhouette bbox, measured the same way tools/audit-plates.js measures it:
+    # any pixel meaningfully off white. Using the mask's complement instead was
+    # subtly wrong — the opened mask leaves a thin unpainted rim, so the crop
+    # came out wider than the object and p13 landed at 82% fill while the
+    # audit, which looks at real ink, saw something else.
+    box = silhouette(flat)
+    if box is None:
+        return None
+    x0, y0, x1, y1 = box[0], box[1], box[2] + 1, box[3] + 1
+    img = Image.fromarray(flat.astype(np.uint8), "RGB").crop((x0, y0, x1, y1))
+
+    pw, ph = img.size
+    k = (FILL * OUT) / float(max(pw, ph))
+    nw, nh = max(1, int(round(pw * k))), max(1, int(round(ph * k)))
+    img = img.resize((nw, nh), Image.LANCZOS)
+
+    canvas = Image.new("RGB", (OUT, OUT), (255, 255, 255))
+    ox, oy = (OUT - nw) // 2, (OUT - nh) // 2
+    canvas.paste(img, (ox, oy))
+
+    # NOTE: no synthetic shadow. We tried one — an ellipse plus a blurred
+    # silhouette — and it fought the real product photography: several stock
+    # shots already carry their own floor reflection (p11, p12, p17), so the
+    # result was two shadows in different places, plus a bbox that included
+    # the stock reflection and pushed the product off centre. Real plates keep
+    # their own treatment; all this script does is make the field behind them
+    # a uniform, measured white.
+
+    # ---- white point ----------------------------------------------------
+    # Several of these stock photographs carry a faint horizontal studio haze
+    # (p11 has a band at 247-249 spanning the whole frame, well above the
+    # background tolerance, so the flood never sees it). Left in, it reads as
+    # a dirty grey stripe across the card and it also confuses every
+    # silhouette measurement. Clipping the top of the range to pure white is
+    # the standard Levels white-point move: it removes haze and leaves the
+    # product alone, because nothing solid in the product sits above 246.
+    if bg.min() >= 250:
+        arr = np.array(canvas)
+        arr[arr.min(axis=2) >= 246] = 255
+        canvas = Image.fromarray(arr, "RGB")
+
+    # ---- fit correction -------------------------------------------------
+    # The stock photo carries a soft shadow around the product. Resampling
+    # spreads that halo, so the silhouette measured *after* scaling is a few
+    # per cent larger than the one we scaled to. Left alone, that is why p13
+    # landed at 81% where the target was 88%. Measure the finished plate and
+    # correct once; the audit measures exactly this, so it converges.
+    for _ in range(3):
+        box = silhouette(np.array(canvas))
+        if box is None:
+            break
+        side = max(box[2] - box[0] + 1, box[3] - box[1] + 1)
+        ratio = (FILL * OUT) / float(side)
+        if 0.995 < ratio < 1.005:
+            break
+        nw2 = max(1, int(round(canvas.width * ratio)))
+        nh2 = max(1, int(round(canvas.height * ratio)))
+        if max(nw2, nh2) >= OUT * 1.14:
+            break                                  # never upscale into the frame
+        scaled = canvas.resize((nw2, nh2), Image.LANCZOS)
+        canvas = Image.new("RGB", (OUT, OUT), (255, 255, 255))
+        canvas.paste(scaled, ((OUT - nw2) // 2, (OUT - nh2) // 2))
+
+    canvas.save(dst, "WEBP", quality=88, method=6)
+    return nw, nh
+
+
+if __name__ == "__main__":
+    files = sys.argv[1:] or sorted(
+        glob.glob(os.path.join("images", "p*.webp")),
+        key=lambda p: int(os.path.basename(p)[1:-5]))
+    for f in files:
+        r = make(f, f)
+        print(f"{os.path.basename(f):10} {'%dx%d' % r if r else 'FAILED'}")
