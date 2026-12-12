@@ -53,31 +53,45 @@ if (!files.length) {
 }
 
 /* ------------------------------------------------------------------
-   FILE REFERENCES, NOT BASE64.
+   SELF-CONTAINED IMAGES. THIS IS DELIBERATE - DO NOT "OPTIMISE" IT AGAIN.
 
-   This build used to inline every image as a data URI, which put 2.53 MB
-   of base64 - a third of it pure encoding overhead - directly in the HTML.
-   That is render-blocking: the browser cannot paint until it has parsed
-   the whole document, and 42 separate base64 images cannot be cached,
-   lazy-loaded, prioritised or served from a CDN.
+   A previous pass switched this to plain file references ("images/p0.webp")
+   to cut the HTML from 2.33 MB to 308 KB. That broke every picture on the
+   live site: the Vercel project runs on the Node framework preset, and with
+   no "main" in package.json Vercel does not run server.js at all - it routes
+   unlisted paths to the single index.html entrypoint. Only index.html and
+   package.json were reachable; every /images/* request fell into that
+   fallback and returned HTML instead of a picture.
 
-   The original reason for inlining was that a wrong path would leave a
-   page full of broken images. That risk is now covered better: every key
-   referenced by the page is verified to exist on disk by verify-images.js,
-   and each one that does not is a build failure rather than a silent 404.
+   The page had been working before precisely BECAUSE it inlined base64:
+   there was no second request to fail. That is the whole reason the original
+   build inlined, and removing it traded a guaranteed-working page for a
+   smaller one that depended on static hosting being configured correctly.
 
-   The generated block keeps the same shape - `var IMG = {key: url}` - so
-   no rendering code changes. Point it at ./images/<key>.<ext>, which the
-   host serves with an immutable one-year cache.
+   The size is the price of the page rendering anywhere the HTML renders -
+   file://, a CDN, a misconfigured host, an offline demo. If you ever do want
+   external files, first prove the host serves /images/x.webp as image/webp
+   and NOT as the SPA fallback HTML.
    ------------------------------------------------------------------ */
 const map = {};
 let bytes = 0;
+let rawBytes = 0;
+
+const MIME = {
+  '.webp': 'image/webp', '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg', '.png': 'image/png'
+};
 
 for (const file of files) {
   const key = file.replace(/\.(jpe?g|png|webp)$/i, '');
-  map[key] = 'images/' + file;
-  bytes += fs.statSync(path.join(imgDir, file)).size;
+  const ext = path.extname(file).toLowerCase();
+  const buf = fs.readFileSync(path.join(imgDir, file));
+  rawBytes += buf.length;
+  map[key] = 'data:' + (MIME[ext] || 'application/octet-stream') +
+    ';base64,' + buf.toString('base64');
 }
+
+bytes = Object.values(map).reduce((n, v) => n + v.length, 0);
 
 const block =
   '/*IMG-START*/var IMG=' + JSON.stringify(map) + ';/*IMG-END*/';
@@ -100,9 +114,10 @@ fs.writeFileSync(indexFile, html);
 
 const kb = (n) => (n / 1024).toFixed(0) + ' KB';
 console.log(
-  `Linked ${files.length} image files (${kb(bytes)} on disk) ` +
-    `-> ${kb(Buffer.byteLength(html))} of HTML`
+  `Inlined ${files.length} images (${kb(rawBytes)} on disk -> ${kb(bytes)} base64) ` +
+    `-> ${kb(Buffer.byteLength(html))} of self-contained HTML`
 );
+console.log('Images are embedded as data URIs: the page needs no second request.');
 
 /* Refuse to finish if the page references a picture that did not get embedded.
    A missing image is a runtime 404 — silent in the build, an empty slot on the
