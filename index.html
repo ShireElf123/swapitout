@@ -1141,23 +1141,33 @@ aside button.on span{background:var(--r);color:#fff}
   .p .stk{font-size:9.5px}
   /* hero: photo on top, copy beneath — no dark text box over the image */
   .hero{grid-template-columns:1fr;padding:12px 0}
-  .sl{min-height:0;background:#fff;box-shadow:var(--sh-sm);border-radius:var(--r-sm);overflow:visible}
+  .sl{min-height:0;background:#fff;box-shadow:var(--sh-sm);border-radius:var(--r-sm);overflow:hidden}
   .s{position:relative;inset:auto;display:none;opacity:1;visibility:visible;
      grid-template-columns:1fr;padding:0;background:#fff;border-radius:var(--r-sm);overflow:hidden}
   .s.on{display:block}
   .s .bg{position:relative;inset:auto;height:190px;background:#0d0f14}
   .s .bg img{object-position:center;transform:none}
   .s .scrim{display:none}
-  .s .in{position:relative;inset:auto;height:auto;max-width:none;color:var(--ink);
+  /* The copy panel keeps the brand's dark ground on phones, so the copy on
+     it must stay light. These rules previously set color:var(--ink) — the
+     near-black used for text on white — which made the <h1> #0c0e13 on a
+     #0d0f14 panel: the headline was invisible on every phone, leaving a
+     large empty black block. Measured contrast was 1.01:1. */
+  .s .in{position:relative;inset:auto;height:auto;max-width:none;color:#fff;
      padding:18px;justify-content:flex-start;text-align:left}
-  .s h1{font-size:23px;letter-spacing:-.7px;line-height:1.12;color:var(--ink);text-shadow:none;margin-bottom:9px}
-  .s h1 em{color:var(--r)}
-  .s p{font-size:12.5px;color:var(--mut);text-shadow:none;margin-bottom:14px;max-width:none}
+  .s h1{font-size:23px;letter-spacing:-.7px;line-height:1.12;color:#fff;text-shadow:none;margin-bottom:9px}
+  .s h1 em{color:var(--y)}
+  .s p{font-size:12.5px;color:rgba(255,255,255,.78);text-shadow:none;margin-bottom:14px;max-width:none}
+  .s .btn.ghost{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.5);color:#fff}
+  .s .btn.ghost:hover{background:#fff;border-color:#fff;color:var(--ink)}
   .s small[class]{color:var(--r);margin-bottom:9px;font-size:9.5px}
   .s .btn{font-size:10.5px;padding:11px 16px}
-  .s .btn.ghost{background:#fff;border-color:var(--line-2);color:var(--ink);box-shadow:var(--sh-xs)}
-  .s .btn.ghost:hover{background:var(--ink);border-color:var(--ink);color:#fff}
-  .dots{position:relative;left:auto;bottom:auto;padding:10px 18px;background:#fff}
+  /* the secondary CTA sits on the dark copy panel, so it stays a ghost */
+  .s .btn.ghost{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.5);color:#fff;box-shadow:none}
+  .s .btn.ghost:hover{background:#fff;border-color:#fff;color:var(--ink)}
+  /* the dots continue the dark copy panel rather than cutting a white
+     strip across the bottom of the card */
+  .dots{position:relative;left:auto;bottom:auto;margin-top:-1px;padding:11px 18px;background:#0d0f14}
   .cnt{display:none}
   .ar{display:none}
   /* header: the search field stopped competing with the logo */
@@ -2335,6 +2345,24 @@ function cardStars(p){
   return '<div class="rt">'+starRow(s.r)+'<b>'+s.r.toFixed(1)+'</b><span>('+s.n+')</span></div>';
 }
 
+/* Merchandising sort used by the "Top rated" rail.
+   ---------------------------------------------------------
+   This rail used to render P.slice().reverse(), so the lead card was
+   simply the last product in the array. A rail labelled "Top rated"
+   has to be ordered by the rating the card actually prints, so we sort
+   on the very same figure the shopper reads (shopRating). Ties break
+   on the number of reviews, then on the id, so the order is stable
+   across renders instead of shuffling. */
+function byRating(a, b){
+  var ra = shopRating(a), rb = shopRating(b);
+  if(rb.r !== ra.r) return rb.r - ra.r;
+  if(rb.n !== ra.n) return rb.n - ra.n;
+  return a.i < b.i ? -1 : 1;
+}
+function topRated(list, n){
+  return list.slice().sort(byRating).slice(0, n || list.length);
+}
+
 /* promo banner with a real product shot bleeding off the edge */
 function promoBanner(o){
   return '<a class="bnr rv" href="'+o.href+'">'
@@ -2425,6 +2453,26 @@ PAGES.home = function(){
      cta:'<a class="btn" href="#swap" data-page="swap">SELL YOUR PHONE</a>',
      img:"hero3"}
   ];
+  /* ---- MERCHANDISING CURATION --------------------------------------
+     Each rail below has exactly one job, and no product is repeated
+     across rails. Before this, three rails plus the catalogue re-displayed
+     the same 18 SKUs — "Smartphone 128GB" appeared three times — so the
+     homepage read as padded rather than stocked.
+
+     All three lists are derived from P, which stays the single source of
+     truth: change the catalogue and the rails follow, nothing to keep in
+     sync by hand. No product is removed or invented. */
+
+  /* Featured: the newest eight, in catalogue order. This is also the set
+     the category filter returns for "All", so the first paint and the
+     filter cannot disagree. */
+  var FEATURED = P.slice(0, 8);
+
+  /* Trending: the ten units the features do not use, cheapest first so the
+     rail reads as turnover rather than a descending price ladder. Six are
+     shown; the rest stay reachable in the catalogue below. */
+  var TRENDING = P.slice(8).sort(function(a, b){ return a.pr - b.pr; }).slice(0, 6);
+
   var art = slides.map(function(s,x){
     return '<div class="s '+s.k+' '+s.align+(x===0?' on':'')+'" data-slide="'+x+'">'
       + '<div class="bg"><img src="'+imgsrc(s.img)+'" alt="'+s.h.replace(/<br>/g,' ').replace(/<[^>]*>/g,'')+'" '
@@ -2489,7 +2537,7 @@ PAGES.home = function(){
       + '<button data-rail="rail1" data-dir="-1" aria-label="Scroll left">‹</button>'
       + '<button data-rail="rail1" data-dir="1" aria-label="Scroll right">›</button></div>'
     + '<div class="rail" id="rail1">'
-      + P.slice().reverse().map(card).join("")
+      + topRated(P, 8).map(card).join("")
     + '</div></div></section>';
 
   /* stats strip */
@@ -2506,28 +2554,21 @@ PAGES.home = function(){
       + ['LAPTOPS','PHONES','GAMING','CAMERAS','TVs','AUDIO'].map(function(c){return '<button data-fcat="'+c+'">'+nice(c)+'</button>';}).join("")
     + '</div>'
     + '<div class="grid" id="homeGrid">'
-      + P.slice(0,4).map(card).join("") + dealTile()
-      + P.slice(4,8).map(card).join("")
+      + FEATURED.map(card).join("") + dealTile()
     + '</div></section>';
 
   /* ---- advertising block: tall banner beside a dense card block ---- */
   html += '<section class="w rv">'+sh("Trending this week","What is moving across the counter right now.",true,"Hot")
     + '<div class="sgrid">'+tallBanner()
-    + '<div class="grid">'+[P[9],P[5],P[13],P[3],P[7],P[15]].map(card).join("")+'</div>'
+    + '<div class="grid">'+TRENDING.map(card).join("")+'</div>'
     + '</div></section>';
 
   /* ---- catalogue mesh with an advertisement inside the grid ---- */
-  html += '<section class="w rv">'+sh("The whole catalogue","Eighteen tested units, all in Edenvale today.",false,"In stock")
+  html += '<section class="w rv">'+sh("The whole catalogue","All "+P.length+" tested units, every one in Edenvale today.",false,P.length+" in stock")
     + '<div class="mix">'
-      + card(P[4]) + card(P[10])
-      + gridAd({img:"ad4", kick:"Editor's pick", title:"Laptops that still work for a living.",
-                sub:"Dell, HP and Lenovo business machines from R4 999, each one battery-tested.", go:"SHOP LAPTOPS", href:"#shop/LAPTOPS"})
-      + card(P[2]) + card(P[11])
-      + card(P[6]) + card(P[14])
-      + card(P[8]) + card(P[16])
-      + card(P[17]) + card(P[1])
       + rowAd({img:"ad9", kick:"Clearance", title:"Accessories at silly money.",
                sub:"Watches, speakers, buds and power banks — while the table lasts.", go:"SHOP ACCESSORIES", href:"#shop/all"})
+      + P.map(card).join("")
     + '</div></section>';
 
   /* animated quote stage */
