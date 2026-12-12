@@ -69,7 +69,15 @@ const refs = new Map();
    of this regex used [a-z0-9]+ and silently matched only 32 of the 42 keys,
    which meant the not-committed check below was inspecting two thirds of the
    page and passing the rest. */
-for (const m of block[1].matchAll(/"([a-z0-9][a-z0-9-]*)"\s*:\s*"(data:image\/|[^"]*images\/[^"]+)"/gi)) {
+/* The data-URI alternative must span the WHOLE value. The first version
+   wrote `data:image\/` and then required the closing quote immediately after
+   it, so it could only ever match the literal string "data:image/" - never a
+   real base64 payload. Every key therefore looked unembedded, and this
+   checker failed a build that had inlined all 42 images correctly. A regex
+   that cannot match the thing it looks for is the same class of defect as
+   one that matches too much: it reports a number, and the number is
+   meaningless. */
+for (const m of block[1].matchAll(/"([a-z0-9][a-z0-9-]*)"\s*:\s*"(data:image\/[^"]*|[^"]*images\/[^"]+)"/gi)) {
   embedded.add(m[1]);
   if (!m[2].startsWith('data:image/')) refs.set(m[1], m[2]);
 }
