@@ -34,12 +34,17 @@ if (!html.includes('/*IMG-START*/')) {
 
 const files = fs
   .readdirSync(imgDir)
-  .filter((f) => /^(p\d+|hero\d+|ad\d+)\.(jpe?g|png|webp)$/i.test(f))
+  .filter((f) => /^(p\d+|hero\d+|ad\d+|cat-[a-z]+)\.(jpe?g|png|webp)$/i.test(f))
   .sort((a, b) => {
     const num = (f) => parseInt(f.replace(/^\D+/, ''), 10);
     const grp = (f) => (f.startsWith('p') ? 0 : 1);
     return grp(a) - grp(b) || num(a) - num(b);
-  });
+  })
+  /* The cat-* plates are generated as .jpg then normalised to .webp, so both
+     sit in ./images under the same key. Keep only the .webp - it is the
+     finished plate, and it is a third of the bytes of the source. */
+  .filter((f) => !(/\.jpe?g$/i.test(f) &&
+    fs.existsSync(path.join(imgDir, f.replace(/\.jpe?g$/i, '.webp')))));
 
 if (!files.length) {
   console.error('No product images found in ./images');
