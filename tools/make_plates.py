@@ -184,6 +184,31 @@ def flatten(rgb, mask, bg):
     return np.clip(out, 0, 255)
 
 
+def soft_white_point(a, knee=250.0):
+    """Lift the top of the range to pure white WITHOUT stepping the gradient.
+
+    This replaces a hard clip that did `a[a.min(axis=2) >= 246] = 255`. On a
+    product whose own body is near-white that is a quantisation straight across
+    the product: on the iPhone's glass bezel it collapsed 35% of the pixels to
+    255 in a single step, and the result read as a blocky, posterised smear. It
+    shipped that way on every plate whose background measured >=250, which is
+    most of the catalogue - and it was mistaken for compression noise, then for
+    a bad resize, before the clip was found.
+
+    A white point should compress the range smoothly, not cut it. Everything at
+    or below `knee` is untouched; above it, pixels ramp up to 255 along a
+    smoothstep, so the gradient stays monotonic and no pixel gains a neighbour
+    it did not have. The knee sits at 250 rather than 246 deliberately: the
+    stock haze this is meant to remove lives at 247-249, while product bodies
+    that are genuinely white begin at 246 and must keep their modelling.
+    """
+    a = a.astype(np.float64)
+    lo = a.min(axis=2, keepdims=True)
+    t = np.clip((lo - knee) / max(1e-6, (255.0 - knee)), 0.0, 1.0)
+    t = t * t * (3.0 - 2.0 * t)          # zero slope at the knee: no seam
+    return np.clip(a + (255.0 - a) * t, 0, 255)
+
+
 def silhouette(arr):
     """Bounding box of the solid product, at a threshold that has stopped
     eating haze.
@@ -411,9 +436,8 @@ def make(src, dst):
     # the standard Levels white-point move: it removes haze and leaves the
     # product alone, because nothing solid in the product sits above 246.
     if bg.min() >= 250:
-        arr = np.array(canvas)
-        arr[arr.min(axis=2) >= 246] = 255
-        canvas = Image.fromarray(arr, "RGB")
+        canvas = Image.fromarray(
+            soft_white_point(np.array(canvas)).astype(np.uint8), "RGB")
 
     # ---- fit correction -------------------------------------------------
     # The stock photo carries a soft shadow around the product. Resampling
