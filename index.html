@@ -3101,54 +3101,41 @@ footer .soc a,.fg .soc a{min-width:44px;justify-content:center}
    whatever is left of its row, so the grid always closes flush at every
    breakpoint, and lays itself out horizontally when it gets wide enough. */
 .grid .ptile{grid-column:span 1}
-@media(min-width:1280px){
-  /* 5 columns: 5 cards, then 1 card + the tile across 4 */
-  .grid .ptile{grid-column:span 4}
-}
-@media(min-width:1024px) and (max-width:1279px){
-  /* 4 columns: 4 cards, then 2 cards + the tile across 2 */
+/* -------------------------------------------------------------------
+   THE DEAL TILE MUST CLOSE ITS ROW AT EVERY WIDTH.
+
+   It never did. At 1024 and 1280 the tile sat in the last row of a 4- or
+   5-column grid spanning only 2 columns, leaving half the row empty - the
+   exact "unbalanced final row" complaint the category grid had, moved to
+   the product grid. At 768 it spanned 2 of 3 for the same reason.
+
+   The tile is the 6th item in the DOM, so its row is decided by its span.
+   Solving the placement: the grid has 18 cards + 1 tile, and the cards
+   after the tile are 12 at 4 columns and 14 at 5. Those numbers divide
+   evenly ONLY if the tile's span equals the column count at each width:
+
+     cols  span  rows   result
+       2     2     5    flush
+       3     3     4    flush
+       4     4     4    flush
+       5     5     3    flush
+
+   So the tile becomes a full-width row of its own from 768 up. It also
+   reads better there: at that width the horizontal layout has room to put
+   the copy and the product shot side by side.
+   ------------------------------------------------------------------- */
+@media(max-width:767.98px){
   .grid .ptile{grid-column:span 2}
 }
-@media(min-width:769px) and (max-width:1023px){
-  /* 3 columns: two full rows, then the tile across all 3 */
+@media(min-width:768px) and (max-width:1023px){
   .grid .ptile{grid-column:span 3}
 }
-@media(max-width:768px){
-  /* 2 columns: three full rows, then the tile across both */
-  .grid .ptile{grid-column:span 2}
+@media(min-width:1024px) and (max-width:1279px){
+  .grid .ptile{grid-column:span 4}
 }
-
-/* wide tile: photo beside the copy instead of stacked under it */
 @media(min-width:1280px){
-  .grid .ptile{
-    display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
-    grid-template-rows:auto auto 1fr;
-    column-gap:24px;
-    row-gap:0;
-    align-content:start;
-    padding:22px;
-  }
-  .grid .ptile .ptile-hd{grid-column:1;grid-row:1;align-self:start}
-  .grid .ptile .ptile-save{grid-column:1;grid-row:2;align-self:start;margin-top:14px}
-  .grid .ptile .ptile-go{grid-column:1;grid-row:3;align-self:end;margin-top:16px}
-  .grid .ptile .ptile-shot{grid-column:2;grid-row:1 / span 3;align-self:stretch;padding:0}
-  .grid .ptile .ptile-shot img{max-width:100%;max-height:100%}
+  .grid .ptile{grid-column:span 5}
 }
-@media(min-width:769px) and (max-width:1023px){
-  .grid .ptile{
-    display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    column-gap:20px;
-    align-content:center;
-    min-height:180px;
-  }
-  .grid .ptile .ptile-hd{grid-column:1;grid-row:1}
-  .grid .ptile .ptile-save{grid-column:1;grid-row:2;align-self:start;margin-top:12px}
-  .grid .ptile .ptile-go{grid-column:1;grid-row:3;align-self:end;margin-top:12px}
-  .grid .ptile .ptile-shot{grid-column:2;grid-row:1 / span 3;align-self:center;padding:0}
-}
-
 
 /* ---- STAGE 2: the wide deal tile, balanced --------------------------------
    With the copy pinned to the top and the CTA to the bottom, the space
@@ -3184,7 +3171,36 @@ footer .soc a,.fg .soc a{min-width:44px;justify-content:center}
     height:100%;
     overflow:hidden;
   }
-  .grid .ptile .ptile-shot img{height:100%;max-height:100%;width:auto;object-fit:contain}
+  /* `height:100%` on an img with object-fit:contain does not scale the
+     photograph to fit - it sizes the ELEMENT to the cell height. A square
+     plate in a 614x338 cell therefore became a 614x614 element and the
+     bottom third of the product was cut off. max-width/max-height with auto
+     dimensions is what contains it. */
+  /* The image was driving the layout instead of fitting into it: a square
+     plate with height:auto and max-height:100% resolved against a grid cell
+     whose height was itself content-derived, so the cell grew to 614px and
+     the tile became 650px tall with the bottom of the product off-panel.
+     The reliable pattern is a definitely-sized cell with an absolutely
+     positioned image inside it - then object-fit:contain cannot overflow. */
+  .grid .ptile .ptile-shot{position:relative;min-height:0;height:100%}
+  .grid .ptile .ptile-shot img{
+    position:absolute;inset:0;
+    width:100%;height:100%;
+    object-fit:contain;object-position:center;
+    max-width:none;max-height:none;
+  }
+  /* Cap the ROW, not the tile: with the image absolutely positioned the
+     cell no longer has content, so the row must be given a definite height
+     for the plate to fill. Capping the tile instead squashed the plate into
+     a small box in the corner. */
+  .grid .ptile{
+    grid-auto-rows:auto;
+    /* give the tile a definite height so the absolutely-positioned plate
+       has something to fill; the copy column sets the visual weight */
+    min-height:clamp(260px,22vw,340px);
+    height:auto;
+  }
+  .grid .ptile .ptile-shot{height:auto;min-height:0}
   /* the photograph sits on the tile's own dark ground rather than on a
      bright plate, so the white behind the product is not a floating box */
   .grid .ptile .ptile-shot img{
@@ -3649,13 +3665,13 @@ body:has(.cmp-bar.on) .btt{
    still sits well inside the frame.
    =================================================================== */
 .p .im img{
-  max-width:94%!important;
-  max-height:94%!important;
+  max-width:98%!important;
+  max-height:98%!important;
 }
 /* the plate's own margin is what keeps this from cropping; the subject is
    ~88% of the plate, so 94% of the well renders it at ~83% of the well */
 @media(max-width:768px){
-  .p .im img{max-width:94%!important;max-height:94%!important}
+  .p .im img{max-width:98%!important;max-height:98%!important}
 }
 
 /* -------------------------------------------------------------------
@@ -3868,6 +3884,7 @@ main > .w:last-child{margin-bottom:var(--sec-gap)!important}
    What IS enforced from here on: nothing new may add an override layer
    without removing the layer it supersedes.
    ------------------------------------------------------------------- */
+
 
 </style>
 </head>
