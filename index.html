@@ -290,6 +290,25 @@ nav a.active:after{transform:none}
   .sc{padding:18px}
 }
 
+/* 769-1024: the slide is stacked (photo band above a dark copy panel) but the
+   dots are still positioned absolute over it, so they land ON the copy and,
+   because .sl carries a white background, a 45px white strip is left exposed
+   under the slide. Measured on the deployed build: .sl 557px tall against a
+   510px slide at 768px. The phone breakpoint already turns the dots into a
+   continuation of the dark panel (see the .dots rule that sets
+   position:relative and background:#0d0f14); this applies the same treatment
+   one breakpoint earlier, where the identical stacking already happens. */
+@media(min-width:769px) and (max-width:1024px){
+  /* 769-1024: the copy panel stacking from the max-width:768 block does NOT
+     reach here, so only the .sl white background needs overriding. */
+  /* this block sits AFTER the one that sets .sl{background:#fff}, hence the
+     element+class specificity - a plain .sl here loses on source order */
+  .sl.sl{background:#0d0f14}
+  .dots{position:relative;left:auto;bottom:auto;margin-top:-1px;
+    padding:12px 24px;background:#0d0f14}
+  .cnt{display:none}
+}
+
 /* ============ BRAND STRIP ============ */
 .brands{display:flex;justify-content:space-between;gap:26px;padding:26px 0;color:var(--mut);font-weight:900;font-size:18px;letter-spacing:-.5px;overflow-x:auto;opacity:.5;white-space:nowrap;scrollbar-width:none;transition:opacity .3s}
 .brands::-webkit-scrollbar{display:none}
@@ -1204,6 +1223,14 @@ aside button.on span{background:var(--r);color:#fff}
   .sl{min-height:0;background:#fff;box-shadow:var(--sh-sm);border-radius:var(--r-sm);overflow:hidden}
   .s{position:relative;inset:auto;display:none;opacity:1;visibility:visible;
      grid-template-columns:1fr;padding:0;background:#fff;border-radius:var(--r-sm);overflow:hidden}
+  /* the copy panel inside a stacked slide is dark; a white slide background
+     showed through as a strip wherever the slide was shorter than .sl */
+  /* When the slide stacks (photo band above a dark copy panel) the card's
+     own background is only ever in play behind a seam: .s is 45px shorter
+     than .sl, so whatever .sl and .s are painted with shows as a strip under
+     the copy. Both are therefore the brand's dark ground, not white. */
+  .sl.sl{background:#0d0f14}
+  .s.s.on{background:#0d0f14}
   .s.on{display:block}
   .s .bg{position:relative;inset:auto;height:clamp(190px,54vw,250px);background:#0d0f14}
   .s .bg img{object-position:center;transform:none}
