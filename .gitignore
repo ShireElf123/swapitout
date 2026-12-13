@@ -7,3 +7,6 @@ node_modules/
 # and silently strips the ad photographs out of the page.
 # Keep only the tool scratch directory out of git.
 tools/__pycache__/
+
+# scratch: product reference shots pulled from the web for photography work
+image-search/
