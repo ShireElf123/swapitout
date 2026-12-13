@@ -75,6 +75,28 @@ if (revealCall < 0 && !/observeReveals\(\);\s*\n\s*\/\* Each enhancement/.test(h
   }
 }
 
+
+/* ---- 4. the homepage must exist as real markup ----
+   The whole page used to be <main id="app"></main>, filled only by render().
+   On a phone that did not finish the script, the catalogue simply was not
+   there: header, footer, blank hole. Content must be in the document. */
+const pre = html.match(/<!--PRERENDER-START-->([\s\S]*?)<!--PRERENDER-END-->/);
+if (!pre) {
+  problems.push('no prerendered homepage - <main> is empty until JavaScript runs');
+} else {
+  const baked = pre[1];
+  const cards = (baked.match(/class="p[ "]/g) || []).length;
+  const imgs = (baked.match(/<img\b/g) || []).length;
+  if (baked.length < 500000) {
+    problems.push(`prerendered homepage is only ${Math.round(baked.length / 1024)} KB`);
+  }
+  if (cards < 30) problems.push(`only ${cards} product cards are static HTML (expected 36)`);
+  if (imgs < 50) problems.push(`only ${imgs} images are static HTML (expected 65)`);
+  if (/class="[^"]*\brv\b/.test(baked)) {
+    problems.push('prerendered markup still carries the .rv reveal class and could start hidden');
+  }
+}
+
 if (problems.length) {
   console.error('audit-render: FAILED');
   problems.forEach((p) => console.error('  - ' + p));
