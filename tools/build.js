@@ -81,7 +81,7 @@ const detailFiles = fs.existsSync(detailDir)
 
 const files = fs
   .readdirSync(imgDir)
-  .filter((f) => /^(p\d+|hero\d+|ad\d+|cat-[a-z]+|bn-[a-z]+)\.(jpe?g|png|webp)$/i.test(f))
+  .filter((f) => /^(p\d+|hero\d+|ad\d+m?|cat-[a-z]+|bn-[a-z]+)\.(jpe?g|png|webp)$/i.test(f))
   .sort((a, b) => {
     const num = (f) => parseInt(f.replace(/^\D+/, ''), 10);
     const grp = (f) => (f.startsWith('p') ? 0 : 1);
