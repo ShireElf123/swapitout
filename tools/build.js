@@ -87,10 +87,11 @@ const path = require('path');
     .filter((f) => /^(p\d+|hero\d+|ad\d+m?|cat-[a-z]+|bn-[a-z]+)\.(jpe?g|png|webp)$/i.test(f))
     /* Deterministic ordering. The old comparator derived a number with
        parseInt(f.replace(/^\D+/,'')) which is NaN for hero0, ad5, ad9m and the
-       cat-*/bn-* files, so their relative order came from readdir and changed
+       cat- and bn- files, so their relative order came from readdir and changed
        between runs - the build was not byte-reproducible. Sort on the original
        name as the final tiebreak so two builds of the same tree always produce
-       the same bytes. */
+       the same bytes. Note: do not write a slash-star sequence inside this
+       comment; it closes the comment early and breaks the whole build. */
     .sort((a, b) => {
       const num = (f) => {
         const m = f.match(/^[a-z]+(\d+)/i);
@@ -179,11 +180,8 @@ const path = require('path');
     const key = file.replace(/\.(jpe?g|png|webp)$/i, '');
     const cap = key.startsWith('ad') ? MAX_SIDE_AD : MAX_SIDE;
     const out = await encodeForInline(file, imgDir, key, cap);
-    encodedBytes += out.length;
-    map[key] = 'data:image/webp;base64,' + out.toString('base64');
+    return [key, out];
   });
-
-  bytes = Object.values(map).reduce((n, v) => n + v.length, 0);
 
   /* Gallery images: key is the full "<product>-<n>" so the render code can look
      up every angle for a product without knowing how many exist. */
@@ -191,12 +189,27 @@ const path = require('path');
   const galJobs = detailFiles.map(async (file) => {
     const key = file.replace(/\.(jpe?g|png|webp)$/i, '');
     const out = await encodeForInline(file, detailDir, key, MAX_SIDE);
-    encodedBytes += out.length;
-    gal[key] = 'data:image/webp;base64,' + out.toString('base64');
-    bytes += gal[key].length;
+    return [key, out];
   });
 
-  await Promise.all([...mainJobs, ...galJobs]);
+  const mainOut = await Promise.all(mainJobs);
+  const galOut = await Promise.all(galJobs);
+
+  /* Assign in file order, not completion order. sharp encodes concurrently, so
+     writing straight into map inside each job made the key order depend on
+     which image happened to finish first - the built page changed bytes
+     between runs even when the tree was identical. */
+  for (const [key, out] of mainOut) {
+    encodedBytes += out.length;
+    map[key] = 'data:image/webp;base64,' + out.toString('base64');
+  }
+  for (const [key, out] of galOut) {
+    encodedBytes += out.length;
+    gal[key] = 'data:image/webp;base64,' + out.toString('base64');
+  }
+
+  bytes = Object.values(map).reduce((n, v) => n + v.length, 0);
+  for (const v of Object.values(gal)) bytes += v.length;
 
   const block =
     '/*IMG-START*/var IMG=' + JSON.stringify(map) + ';' +
@@ -247,6 +260,21 @@ function splitImageDataScript(doc) {
   return withId.slice(0, reClose) + '\n</script>\n<script>\n' +
     withId.slice(reClose + '</script>'.length);
 }
+
+  /* Fail loudly rather than emitting a broken page. The previous failure mode
+     was a syntax error in this very file that produced no output at all, and a
+     run that "looked" reproducible only because index.html never changed. */
+  const opens = (html.match(/<script/g) || []).length;
+  const closes = (html.match(/<\/script>/g) || []).length;
+  if (opens !== closes) {
+    throw new Error(`built document has ${opens} <script> but ${closes} </script>`);
+  }
+  if (!html.includes('/*IMG-START*/') || !html.includes('/*IMG-END*/')) {
+    throw new Error('built document lost its IMG markers');
+  }
+  if (html.length < 500000) {
+    throw new Error(`built document is suspiciously small: ${html.length} bytes`);
+  }
 
   fs.writeFileSync(indexFile, html);
 
