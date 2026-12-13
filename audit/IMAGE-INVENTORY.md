@@ -49,22 +49,26 @@ quadrants each** (not thumbnails, not metrics alone).
 | **p3** | Two thin **red and green glowing light strips** run down the inside of both grips, with halo bleed onto the plastic. | Full-res quadrant shows a soft bloom around each strip — a light source, not moulded plastic. Sony's DualSense light bar sits **beside the touchpad**, where Sony moved it from the DualShock's rear; there are no illuminated strips in the grips of any DualSense. |
 | **p6** | **Fabricated UI text** on the TV panel: an app tile carries the pseudo-word **"Comengnd Home"**, and the status line renders **"Gaunched3"** where a real set reads "Connected". Hardware is otherwise correct — bezel, stand, screen geometry, and the Netflix / YouTube / Prime Video / Disney+ / Hulu / Spotify marks are all faithful. | Full-res zoom — see `audit/candidates/cmp-p6.jpg`. |
 
-### B. Needs your decision — 1
+### B. Decided by you — approved for regeneration
 
-**p7.** The stripe question is now settled by evidence that has nothing to do
-with brand colours: the ear-cup branding reads **"SONIC"** over **garbled
-pseudo-text** ("ADDO" / "AUDIO"). Genuine SonicGear Airphone III / Airphone 3
-units carry the SonicGear logo plus the model name on each ear cup, and are
-sold in solid colourways (white, red, yellow, black, green) — never as a black
-unit with a red/yellow/green triple stripe. Nonsense glyphs cannot come from a
-real product: they indicate a generated image.
+**p7 — now approved.** The ear-cup branding reads **"SONIC"** over **garbled
+pseudo-text** ("ADDO" / "AUDIO"). Nonsense glyphs cannot come from a real
+product. Per your decision the listing is treated as **generic**: the candidate
+is a premium generic over-ear headset matching the existing product's
+appearance, with **no claimed model, no invented name and no branding**. The
+stripe was not assumed genuine and is removed.
 
-**Recommendation: regenerate p7.** But per your instruction I have **not**
-proposed it — the candidate is marked ON HOLD in `cmp-p7.jpg`.
+### C. Approved for regeneration — p10
 
-### C. Retain — 15
+p10 was previously "flag and not act". You directed a reference-guided
+candidate to address the **trackpad smudge** and the **unreadable keycap
+legends**, preserving the HP logo, keyboard layout, key positions, screen,
+hinges and physical proportions.
 
-p0, p1, p2, p4, p5, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17.
+### D. Retain — 14
+
+p0, p1, p2, p4, p5, p8, p9, p11, p12, p13, p14, p15, p16, and **p17** (the
+71-pixel red glow does not justify replacing the photograph).
 
 ### Disclosed minor blemish — 1
 
@@ -100,33 +104,54 @@ p16 — studio headphones, coiled cable and 6.35mm jack rendered correctly.
 
 ---
 
-## 4. Batch 1
+## 4. Batch 1 — four candidates, staged and awaiting approval
 
-| | p3 | p6 |
-|---|---|---|
-| Original file | `images/p3.webp` | `images/p6.webp` |
-| Replacement staged at | `audit/candidates/p3-batch1.webp` | pending |
-| Product | PS5 DualSense Wireless Controller | 43" LED Smart TV |
-| Reason | Remove red/green glowing grip strips | Remove fabricated UI text |
-| Dimensions | 1000×1000 | — |
-| File size | 32 KB (was 33 KB) | — |
-| Coloured px after | **0** | — |
-| Border ring | 255, std 0.00 | — |
-| Centring dx / dy | +0.25% / +1.10% | — |
-| Comparison | `audit/candidates/cmp-p3.jpg` | — |
+All four were produced **from the live file as a visual reference**, not from
+text prompts. Every file is 1000×1000 WebP, border ring 255 with std 0.00, and
+centred within tolerance. Nothing is committed to `images/`.
 
-p3 was produced **from the live file as a visual reference**, not from text
-alone. Two text-only attempts were rejected first: one gave splayed, elongated
-grips with the D-pad split into four loose keys, the second kept the buttons
-right but the grips too long. The reference-guided render preserves the
-silhouette, grip length, grip angle, thumbstick placement, D-pad and button
-layout.
+| Key | Original | Candidate | Product | Reason | KB | dx/dy | Clean |
+|---|---|---|---|---|---|---|---|
+| p3 | `images/p3.webp` | `audit/candidates/p3-batch1.webp` | PS5 DualSense | Remove red/green glowing grip strips | 32 | +0.25 / +1.10 | 0 coloured px |
+| p6 | `images/p6.webp` | `audit/candidates/p6-batch1.webp` | 43" LED Smart TV | Remove fabricated UI text | 41 | +0.10 / +1.30 | 0 text; tiles icon-only |
+| p7 | `images/p7.webp` | `audit/candidates/p7-batch1.webp` | Over-Ear Headphones | Remove stripe and garbled branding | 34 | −0.05 / +2.50 | 0 coloured px, 0 text |
+| p10 | `images/p10.webp` | `audit/candidates/p10-batch1.webp` | HP EliteBook 840 G5 | Trackpad smudge + keycap glyphs | 19 | +0.05 / −0.05 | smudge gone, keys blank |
 
-p6 is held until you approve the p3 method — regenerating a TV means
-composing a completely new screen image, and I would rather not build that on
-an unapproved approach.
+Before/after: `cmp-p3.jpg`, `cmp-p6.jpg`, `cmp-p7.jpg`, `cmp-p10.jpg`.
 
----
+### Per-candidate notes
+
+**p3** — Sony's DualSense light bar sits beside the touchpad; there are no
+illuminated strips in the grips of any DualSense. Strips removed with the
+original as reference, so silhouette, grip length and angle, thumbsticks, D-pad
+and all four face buttons are unchanged. Two text-only attempts were rejected
+first (splayed grips, split D-pad).
+
+**p6** — Only the screen *content* was rebuilt. Bezel, screen geometry,
+pedestal stand with flat foot, straight-on angle, composition and contact
+shadow are preserved from the reference. Every tile is a simple geometric
+pictogram with **no letters, words or brand marks** — no invented names, per
+your instruction. The brief's own fallback (icon tiles rather than invented
+words) was used deliberately.
+
+**p7** — Treated as a generic listing: no model claimed, no invented name, no
+branding at all. Stripe removed rather than assumed genuine. Preserved the
+three-quarter angle, oval ear cups, stitched headband cushion, slider arms,
+yoke, fold hinge and right-cup controls. Verified to have **zero text** at full
+resolution — the defect that triggered the replacement.
+
+**p10** — Viewpoint was allowed to settle to a cleaner head-on framing; the
+bounding-box aspect ratio is 1.244 against the original's 1.247, so physical
+proportions are unchanged. HP logo verified legible and correctly formed at 8×
+zoom. Keycaps are now **blank and clean** rather than carrying gibberish —
+chosen deliberately over invented lettering.
+
+### Rejected along the way
+
+- p3 attempt 1 (text-only): splayed elongated grips, D-pad split into four keys.
+- p3 attempt 2 (text-only): buttons correct, grips still too long.
+- p7 attempt 1 (earlier pass): faint grey box in the background, 245–252, with
+  a 255 border — the exact residue class this project exists to remove.
 
 ## 5. What I did not do
 
@@ -134,5 +159,4 @@ an unapproved approach.
 - Did not regenerate the 15 plates classified clean.
 - Did not remove the Canon L-series red ring, p8's on-screen UI colours, or the
   teal Android screen on p1.
-- Did not remove p7's stripe — held for your decision.
 - Did not merge, promote or deploy anything.
