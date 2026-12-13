@@ -176,8 +176,9 @@ inspected rather than the source file.
 ## 10. Browser verification at six widths
 
 Real Chromium renders of the built page at **360, 390, 768, 1024, 1440 and
-1920px**. Screenshots in `audit/evidence/` (`hero-*.png`, `ad9-*.png`,
-`ad5-*.png`, `full-*.png`), geometry in `audit/evidence/report.json`.
+1920px**. Screenshots in `audit/evidence/` (`hero-*.jpg`, `ad9-*.jpg`, `ad5-*.jpg`,
+`full-*.jpg`, stored at half resolution to keep the repository light), geometry
+in `audit/evidence/report.json`.
 
 Across all six widths:
 
