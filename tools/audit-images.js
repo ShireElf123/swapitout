@@ -56,6 +56,12 @@ async function main() {
       for (const img of document.images) {
         // Also skip a product sitting inside a mosaic card (see PLATE_WELLS).
         if (img.closest('.mc')) continue;
+        /* The logo is not in an image well: it is a fixed-aspect wordmark
+           letterboxed inside a 44px touch target, so it can never fill that
+           box. It is never cropped - height is fixed and width follows the
+           natural aspect - so the rule this audit exists to enforce does not
+           apply to it. */
+        if (img.closest('.logo')) continue;
         if (img.parentElement.matches('.im,.ci,.cr-i,.p,.shot,.ptile-shot')) continue;
         /* Measure against the nearest CLIPPING frame, not the immediate
            parent. The clearance-strip bug had a wrapper that was itself the
