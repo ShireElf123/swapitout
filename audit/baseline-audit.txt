@@ -1,0 +1,50 @@
+p0.webp: ok  fill 88.1%  ring 255/std 0.00
+p1.webp: ok  fill 87.7%  ring 255/std 0.00
+p2.webp: ok  fill 88.0%  ring 255/std 0.00
+p3.webp: ok  fill 88.0%  ring 255/std 0.00
+p4.webp: ok  fill 88.0%  ring 255/std 0.00
+p5.webp: ok  fill 88.0%  ring 255/std 0.00
+p6.webp: ok  fill 88.0%  ring 255/std 0.00
+p7.webp: ok  fill 88.2%  ring 255/std 0.00
+p8.webp: ok  fill 87.9%  ring 255/std 0.00
+p9.webp: ok  fill 88.0%  ring 255/std 0.00
+p10.webp: ok  fill 88.0%  ring 255/std 0.00
+p11.webp: ok  fill 88.0%  ring 255/std 0.00
+p12.webp: ok  fill 88.0%  ring 255/std 0.00
+p13.webp: ok  fill 88.0%  ring 255/std 0.00
+p14.webp: ok  fill 87.8%  ring 255/std 0.00
+p15.webp: ok  fill 87.8%  ring 255/std 0.00
+p16.webp: ok  fill 87.9%  ring 255/std 0.00
+p17.webp: ok  fill 88.0%  ring 255/std 0.00
+
+audit-plates: all 18 plates are pure white, evenly filled and consistent
+audit-centre: all 18 products sit centred in their plates
+audit-bars: no plate carries the brand rule (18 checked)
+audit-tears: no plate has a hole in the product (18 checked)
+audit-gallery: all 3 gallery angle(s) show their own product
+audit-origin: all 10 absolute references and both crawler files agree on https://swapitout-wheat.vercel.app
+audit-crop: 18/18 safe at 212px - tightest margin 7px (p5.webp), nothing clipped
+ad1: ok   784x466 = 1.68:1  wants 1.73:1  drift 2%
+ad2: ok   784x466 = 1.68:1  wants 1.73:1  drift 2%
+ad3: ok   784x466 = 1.68:1  wants 1.73:1  drift 2%
+ad4: ok   1200x850 = 1.41:1  wants 1.41:1  drift 0%
+ad5: ok   600x1440 = 0.42:1  wants 0.42:1  drift 0%
+ad9: ok   2360x400 = 5.90:1  wants 6.16:1  drift 4%
+
+audit-ads: all 6 banners match their slot
+audit-head:
+  ok    canonical
+  ok    og:title
+  ok    og:description
+  ok    og:image
+  ok    og:image:width
+  ok    twitter:card
+  ok    robots
+  ok    viewport-fit=cover
+  ok    json-ld
+  ok    og:image file exists (images/og-cover.jpg)
+  ok    JSON-LD parses, has Store (Store,WebSite)
+  ok    hero emits one h1 and h2 for the other slides
+audit-head: document head is complete
+audit-images: every image fills its box, no undefined/NaN in text
+audit-contrast: 24 banner text blocks meet WCAG AA
