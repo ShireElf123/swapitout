@@ -81,6 +81,17 @@ for (const m of block[1].matchAll(/"([a-z0-9][a-z0-9-]*)"\s*:\s*"(data:image\/[^
   embedded.add(m[1]);
   if (!m[2].startsWith('data:image/')) refs.set(m[1], m[2]);
 }
+/* ---- 2b. keys satisfied by the prerendered markup ----
+   The homepage is baked into the HTML at build time, and those photographs are
+   removed from the IMG blob so the page does not ship every image twice. A key
+   carried by a baked <img data-img="..."> is therefore just as present as an
+   inlined one: the bytes are in the document. Without this the check failed a
+   build that had in fact baked all 65 home-page images correctly. */
+const baked = html.match(/<!--PRERENDER-START-->([\s\S]*?)<!--PRERENDER-END-->/);
+if (baked) {
+  for (const m of baked[1].matchAll(/data-img="([^"]+)"/g)) embedded.add(m[1]);
+}
+
 const fsMod = require('fs');
 const pathMod = require('path');
 const broken = [];

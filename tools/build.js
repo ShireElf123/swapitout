@@ -237,6 +237,41 @@ const path = require('path');
      the parser reach body content sooner and keeps the logic in one place. */
   html = splitImageDataScript(html);
 
+  /* Bake the homepage into the HTML. Until now <main> shipped empty and every
+     card, section and photograph came from render() at runtime. On a phone that
+     did not finish that script, the page showed a header, a footer and nothing
+     between them. After this, the catalogue is real markup: it paints with
+     JavaScript disabled, blocked, still parsing, or dead. */
+  const { prerender } = require('./prerender.js');
+  const pre = prerender(html, map, gal);
+  html = pre.html;
+
+  /* Each baked <img> is tagged with data-img="<key>". Those photographs are now
+     in the markup as data URIs, so keeping them in the blob too would ship every
+     home-page image twice. Drop the keys the baked markup already carries; the
+     runtime rebuilds its table from the DOM (see BAKED in index.html) and
+     anything only client-side routes need stays in the blob. */
+  const bakedKeys = new Set();
+  for (const m of pre.markup.matchAll(/data-img="([^"]+)"/g)) bakedKeys.add(m[1]);
+
+  let movedBytes = 0;
+  for (const k of Array.from(bakedKeys)) {
+    if (map[k]) { movedBytes += map[k].length; delete map[k]; }
+    if (gal[k]) { movedBytes += gal[k].length; delete gal[k]; }
+  }
+
+  const newBlock =
+    '/*IMG-START*/var IMG=' + JSON.stringify(map) + ';' +
+    'var GAL=' + JSON.stringify(gal) + ';/*IMG-END*/';
+  html = html.replace(/\/\*IMG-START\*\/[\s\S]*?\/\*IMG-END\*\//, () => newBlock);
+
+  process.stdout.write(
+    'prerender: baked ' + Math.round(pre.stats.bytes / 1024) + ' KB of homepage markup, ' +
+    pre.stats.images + ' images tagged; ' + Math.round(movedBytes / 1024) +
+    ' KB moved out of the blob (' + Object.keys(map).length + ' keys remain)\n');
+
+  html = splitImageDataScript(html);
+
 
 /* Kept deliberately simple and reversible: if the markers are absent we return
    the document untouched rather than guessing. */
@@ -295,9 +330,9 @@ function splitImageDataScript(doc) {
   /* Refuse to ship a page whose content depends on JavaScript to become
      visible, or whose image blob swallows the whole script. Both faults
      produced a nav + footer + blank catalogue on a real phone. */
+  fs.writeFileSync(indexFile, html);
   {
     const { execFileSync } = require('child_process');
-    fs.writeFileSync(indexFile, html);
     try {
       const out = execFileSync(process.execPath, [path.join(__dirname, 'audit-render.js')], {
         encoding: 'utf8',
