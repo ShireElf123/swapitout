@@ -213,3 +213,41 @@ justified but is **one systemic compositing artefact across most of the
 catalogue**, not sixteen separate repairs. Fixing it for every plate means
 regenerating nearly the whole catalogue, which conflicts with "do not generate
 unnecessary replacements".
+
+---
+
+## 7. p2 and p5 resolved
+
+**p5 — CLEAN, retain.** Body is centred to dx −0.05%, dy −0.05% with identical
+293 px margins left and right. Background is flat 255 with std 0.00 in every
+sampled corner. The earlier "+2.45% off-centre" reading was an artefact of
+including the soft shadow in the bbox. p5 has only the borderline systemic
+shadow step (2.8 levels) and does **not** justify regeneration.
+
+**p2 — DEFECTIVE, regenerated.** Confirmed two separable faults:
+1. a machine-cut shadow bottom, 7.3 level single-row step across 422 px;
+2. a hard-edged rectangular grey block to the right of the body with a crisp
+   vertical left edge and a horizontal top — a pasted cut-out, not a shadow.
+
+A compositing fix was tried first, as the brief suggested. It removed the hard
+bottom step (6.63 → 2.17) and left the product **bit-identical**, but it did
+**not** remove the rectangular grey block. That block is structural, so p2 was
+regenerated instead.
+
+## 8. Compositing fix: tested, partial, not adopted as the catalogue fix
+
+The feathering routine was written, validated (product pixels bit-identical,
+only pixels ≥200 touched, lossless output so no re-encode noise), and run across
+the 11 clipped plates. Results:
+
+- edges softened on 10 of 11;
+- **but the visible defect on p2 was a grey block, not an edge**, and feathering
+  cannot remove it;
+- the remaining steps are 1–3 levels on a 250 background, which is at the
+  threshold of perception and invisible at card size.
+
+Conclusion: the systemic shadow artefact is real but is **not** worth
+regenerating 11 products for. It is recorded here, and the fixer is preserved
+at `audit/tools/soften-shadow-edges.py` should the client ever want the whole
+catalogue touched up. Adopting it would also change nearly every plate, which
+the brief rules out ("do not generate unnecessary replacements").
