@@ -1,131 +1,138 @@
 # Image inventory p0–p17 and first generation batch
 
 Nothing here is committed to `images/`. All replacements sit in
-`audit/candidates/` for review. **No production asset has been overwritten.**
+`audit/candidates/`. **No production asset has been overwritten.** PR #26
+stays a draft; nothing merged, nothing deployed.
 
-Baseline `7a052d0` (live). Branch `arena/7cdcad06-swapitout`. PR #26 stays a
-draft.
+Baseline `7a052d0` (live). Branch `arena/7cdcad06-swapitout`.
 
 ---
 
 ## 1. Production image mapping
 
-Resolved from `var P` in `index.html` — this is the authoritative mapping, not
-an assumption.
+Resolved from `var P` in `index.html` — authoritative, not assumed.
 
-| Key | Product name in catalogue | File |
-|---|---|---|
-| p0 | Lenovo ThinkPad P51 15.6" | `images/p0.webp` |
-| p1 | Rugged Android Tablet 4G | `images/p1.webp` |
-| p2 | Skyworth BS700 Portable Boom Speaker | `images/p2.webp` |
-| p3 | PS5 DualSense Wireless Controller | `images/p3.webp` |
-| p4 | Canon EOS-1D X Pro DSLR Body | `images/p4.webp` |
-| p5 | Smartphone 128GB Unlocked | `images/p5.webp` |
-| p6 | 43 inch LED Smart TV | `images/p6.webp` |
-| p7 | Over-Ear Wireless Headphones | `images/p7.webp` |
-| p8 | Sport Smart Watch | `images/p8.webp` |
-| p9 | Dell Latitude 5000 Series Laptop | `images/p9.webp` |
-| p10 | HP EliteBook 840 G5 i5 | `images/p10.webp` |
-| p11 | Samsung Galaxy Note 64GB Unlocked | `images/p11.webp` |
-| p12 | iPhone 8 64GB Unlocked | `images/p12.webp` |
-| p13 | Xbox One S 1TB Console | `images/p13.webp` |
-| p14 | Canon EOS 700D + 18-55mm Lens | `images/p14.webp` |
-| p15 | 32 inch HD Smart TV | `images/p15.webp` |
-| p16 | Studio Headphones with Cable | `images/p16.webp` |
-| p17 | Fitness Tracker Smart Watch | `images/p17.webp` |
+| Key | Product name in catalogue |
+|---|---|
+| p0 | Lenovo ThinkPad P51 15.6" |
+| p1 | Rugged Android Tablet 4G |
+| p2 | Skyworth BS700 Portable Boom Speaker |
+| p3 | PS5 DualSense Wireless Controller |
+| p4 | Canon EOS-1D X Pro DSLR Body |
+| p5 | Smartphone 128GB Unlocked |
+| p6 | 43 inch LED Smart TV |
+| p7 | Over-Ear Wireless Headphones |
+| p8 | Sport Smart Watch |
+| p9 | Dell Latitude 5000 Series Laptop |
+| p10 | HP EliteBook 840 G5 i5 |
+| p11 | Samsung Galaxy Note 64GB Unlocked |
+| p12 | iPhone 8 64GB Unlocked |
+| p13 | Xbox One S 1TB Console |
+| p14 | Canon EOS 700D + 18-55mm Lens |
+| p15 | 32 inch HD Smart TV |
+| p16 | Studio Headphones with Cable |
+| p17 | Fitness Tracker Smart Watch |
 
-All are 1000×1000 RGB WebP. Plate background is pure `255,255,255`; the card
-well is `#fff` and the plate sits on `--plate: #f7f9fc` only in thumbnail rails.
+All 1000×1000 RGB WebP, pure white plate background.
 
 ---
 
-## 2. Inventory classification
+## 2. Classification
 
-Measured on the shipped files. "Coloured px" counts strongly saturated pixels;
-"edge" is the median 10→90% transition width at the strongest edges.
+Revised after inspecting **every plate at full resolution across four
+quadrants each** (not thumbnails, not metrics alone).
 
-### A. Definitely needs regeneration — 2
+### A. Regenerate — 2
 
-| Key | Defect | Evidence |
+| Key | Defect | Confirmed by |
 |---|---|---|
-| **p3** | Two thin red and green **glowing light strips** curve down the inside of both grips, with halo bleed onto the surrounding plastic. A DualSense has no such accents. | 1,711 coloured px in two components (915 + 796); the red reads `#e07060` with a soft bloom, i.e. a light source, not moulded plastic. |
-| **p7** | A red/yellow/**green** stripe running the length of **both** ear cups, mirrored. | ~1,800 coloured px in two components mirrored left/right. |
+| **p3** | Two thin **red and green glowing light strips** run down the inside of both grips, with halo bleed onto the plastic. | Full-res quadrant shows a soft bloom around each strip — a light source, not moulded plastic. Sony's DualSense light bar sits **beside the touchpad**, where Sony moved it from the DualShock's rear; there are no illuminated strips in the grips of any DualSense. |
+| **p6** | **Fabricated UI text** on the TV panel: an app tile carries the pseudo-word **"Comengnd Home"**, and the status line renders **"Gaunched3"** where a real set reads "Connected". Hardware is otherwise correct — bezel, stand, screen geometry, and the Netflix / YouTube / Prime Video / Disney+ / Hulu / Spotify marks are all faithful. | Full-res zoom — see `audit/candidates/cmp-p6.jpg`. |
 
-### B. Needs closer inspection — 0 remaining
+### B. Needs your decision — 1
 
-Every other plate was inspected and either failed to reproduce the described
-defect or turned out to be genuine. See §3.
+**p7.** The stripe question is now settled by evidence that has nothing to do
+with brand colours: the ear-cup branding reads **"SONIC"** over **garbled
+pseudo-text** ("ADDO" / "AUDIO"). Genuine SonicGear Airphone III / Airphone 3
+units carry the SonicGear logo plus the model name on each ear cup, and are
+sold in solid colourways (white, red, yellow, black, green) — never as a black
+unit with a red/yellow/green triple stripe. Nonsense glyphs cannot come from a
+real product: they indicate a generated image.
 
-### C. Already clean — retain — 16
+**Recommendation: regenerate p7.** But per your instruction I have **not**
+proposed it — the candidate is marked ON HOLD in `cmp-p7.jpg`.
 
-p0, p1, p2, p4, p5, p6, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17.
+### C. Retain — 15
+
+p0, p1, p2, p4, p5, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17.
+
+### Disclosed minor blemish — 1
+
+**p17:** 71 coloured pixels, a faint red glow on the band edge at (392–400,
+673–687). Small enough to disappear at card size; noted for completeness, not
+proposed for regeneration.
 
 ---
 
 ## 3. Claims that did not hold up — do not "fix" these
 
-This section exists because acting on the brief's descriptions would destroy
-good product photography.
-
 | Brief claim | What the file actually shows |
 |---|---|
-| **p1 "unnatural grey, speckled band"** | Does not exist. 9,100 mid-grey px, and 7,336 of them are in the bottom row band — that is the **contact shadow**. The one coloured component is the teal Android screen, which is genuine. |
-| **p5 / p11 "damaged bezels, ghosting, masking residue"** | Not reproducible. p5 shows 0 coloured px; its strongest edges are clean (a 4× zoom of the top-left corner shows a crisp blend curve). p11 shows 0 coloured px, bezel intact, 17,058 mid-grey px of which 15,764 are the contact shadow. Both were already verified clean in the previous pass. |
-| **p9 Dell "masking or smudging"** | No residue. Only 1,413 mid-grey px total, all in the shadow region. Clean studio shot with intact Dell logo. |
-| **p3 "red and green physical accents — preserve them"** | **Wrong.** A DualSense is black/white with no red or green. The marks are a glowing light strip, not moulded plastic. Preserving them would preserve the defect. |
-| **p7 "SonicGear accent stripe"** | Recorded as a genuine feature in an earlier pass. Re-examined: **reversed.** SonicGear sells solid-colour units (white, red, yellow, black, green) — not a red/yellow/green triple stripe on a black unit, and the site's brand hex `#d81f2a / #ffd21f / #5fae2f` matches 0% of the stripe pixels within 28. |
-| **p4, p8, p14 "coloured elements"** | **Genuine — must be preserved.** p4 is a Canon EF 24-70mm f/2.8L II USM with its authentic **L-series red ring** and real lens markings. p14 is an EF-S 18-55mm with real markings and coating refraction. p8's red and green are **on-screen UI icons** (heart rate, flame, running figure, music note). |
-| **p13 Xbox "damaged white casing"** | Already corrected in the previous pass and verified. Retain. |
+| **p1 "unnatural grey, speckled band"** | Does not exist. 9,100 mid-grey px, 7,336 of them in the bottom band — the **contact shadow**. The coloured component is the genuine teal Android screen; icons and bezel are clean and correctly rendered. |
+| **p5 "damaged bezel, ghosting, masking residue"** | Not reproducible. 0 coloured px. Contrast-boosted the whole panel to expose any residue — only the genuine diagonal screen reflection and normal sensor noise. 4× corner zoom shows a crisp blend curve. |
+| **p11 "masking residue"** | 0 coloured px, 302/302 symmetric bezel, 17,058 mid-grey px of which 15,764 are contact shadow. Clean. |
+| **p9 Dell "smudging"** | 1,413 mid-grey px total, all shadow. Clean, Dell logo intact, correct Latitude proportions. |
+| **p10 HP "clean"** | Mostly holds, but the **keyboard legends are nonsense glyphs** and there is a dark smudge on the left trackpad edge. Visually invisible at card size; I am deliberately **not** opening this as a defect because the same applies to keycap type on most catalogue photography at 1000 px, and regenerating risks the HP logo and keyboard layout. Flagging it, not acting on it. |
+| **p3 "red and green physical accents"** | **Wrong.** A DualSense is black/white with no red or green accents. Preserving them would preserve the defect. |
+| **p7 "SonicGear accent stripe is genuine"** | **Reversed**, see §2B. |
+| **p4, p8, p14 coloured elements** | **Genuine — preserve.** p4 is a Canon EOS-1D X with a 24-70mm f/2.8 L USM — authentic **L-series red ring** and real lens markings ("CANON LENS EF 24-70mm 1:2.8"). p14 is an EOS 700D with a real EF-S 18-55mm IS STM and legible barrel text. p8's red and green are **on-screen UI icons** (138 bpm heart, 456 kcal flame, running figure, music note, gear). |
+| **p13 Xbox "damaged white casing"** | Corrected in the earlier pass and verified. Retain. |
 
-### Caveat on p7's stripe — I am not certain
+### Verified clean at full resolution
 
-The stripe is rendered convincingly: it has real 3D contour, shading and a
-highlight along the shoulder of the ear cup, which is not what a flat overlay
-looks like. It also does not match the site's brand hex, so it is not this
-site's rule.
-
-It could be a genuine design motif on a specific SonicGear model I could not
-identify. **If you have the physical unit and it has this stripe, keep p7.** The
-proposed replacement removes it.
+p0 — "Lenovo" and "ThinkPad" crisp, red TrackPoint authentic.
+p2 — "SKYWORTH" crisp on real mesh texture, control row correct.
+p6 — the *hardware* is fine (bezel, stand, screen); the defect is the fake UI *content*.
+p12 — iPhone 8 white face, correct home button, camera, speaker grille.
+p13 — Xbox One S, correct vent perforation and Xbox logo.
+p15 — 32" TV, screen imagery genuine (no fabricated logos on this one).
+p16 — studio headphones, coiled cable and 6.35mm jack rendered correctly.
 
 ---
 
-## 4. Batch 1 — two replacements, awaiting approval
+## 4. Batch 1
 
-Both were produced **from the live file as a visual reference**, not from a
-text description alone. That matters: two text-only attempts at the controller
-both produced distorted grips, and were rejected before anything was staged.
-
-| | p3 | p7 |
+| | p3 | p6 |
 |---|---|---|
-| Original file | `images/p3.webp` | `images/p7.webp` |
-| Replacement staged at | `audit/candidates/p3-batch1.webp` | `audit/candidates/p7-batch1.webp` |
-| Product | PS5 DualSense Wireless Controller | Over-Ear Wireless Headphones |
-| Reason | Remove glowing red/green light strips | Remove red/yellow/green stripe |
-| Dimensions | 1000×1000 | 1000×1000 |
-| File size | 32 KB | 44 KB |
-| Coloured px after | **0** | **0** |
-| Border ring | 255, std 0.00 | 255, std 0.00 |
-| Centring dx / dy | +0.25% / +1.10% | −0.05% / +0.75% |
-| Fill | 87.9% | 87.7% |
-| Before/after | `audit/candidates/batch1-p3-p7.jpg` | same |
+| Original file | `images/p3.webp` | `images/p6.webp` |
+| Replacement staged at | `audit/candidates/p3-batch1.webp` | pending |
+| Product | PS5 DualSense Wireless Controller | 43" LED Smart TV |
+| Reason | Remove red/green glowing grip strips | Remove fabricated UI text |
+| Dimensions | 1000×1000 | — |
+| File size | 32 KB (was 33 KB) | — |
+| Coloured px after | **0** | — |
+| Border ring | 255, std 0.00 | — |
+| Centring dx / dy | +0.25% / +1.10% | — |
+| Comparison | `audit/candidates/cmp-p3.jpg` | — |
 
-### Rejected along the way
+p3 was produced **from the live file as a visual reference**, not from text
+alone. Two text-only attempts were rejected first: one gave splayed, elongated
+grips with the D-pad split into four loose keys, the second kept the buttons
+right but the grips too long. The reference-guided render preserves the
+silhouette, grip length, grip angle, thumbstick placement, D-pad and button
+layout.
 
-- p3 attempt 1 (text-only): grips splayed and elongated, D-pad split into four
-  separate keys, action buttons scattered. Rejected on geometry.
-- p3 attempt 2 (text-only): D-pad and buttons correct, grips still too long and
-  splayed. Rejected on proportions.
-- p7 attempt 1: product good, but the background carried a faint **grey box**
-  (245–252) with a 255 border — the exact residue class this project exists to
-  remove. Re-flattened before staging.
+p6 is held until you approve the p3 method — regenerating a TV means
+composing a completely new screen image, and I would rather not build that on
+an unapproved approach.
 
 ---
 
 ## 5. What I did not do
 
 - Did not modify `images/`, `index.html`, CSS, catalogue data, pricing or stock.
-- Did not touch the 16 plates classified clean.
-- Did not remove the Canon L-series red ring, the on-screen UI colours on p8,
-  or the teal Android screen on p1.
+- Did not regenerate the 15 plates classified clean.
+- Did not remove the Canon L-series red ring, p8's on-screen UI colours, or the
+  teal Android screen on p1.
+- Did not remove p7's stripe — held for your decision.
 - Did not merge, promote or deploy anything.
