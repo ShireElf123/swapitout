@@ -84,7 +84,7 @@ const path = require('path');
 
   const files = fs
     .readdirSync(imgDir)
-    .filter((f) => /^(p\d+|hero\d+|ad\d+m?|cat-[a-z]+|bn-[a-z]+)\.(jpe?g|png|webp)$/i.test(f))
+    .filter((f) => /^(p\d+|hero\d+|ad\d+m?|cat-[a-z]+|bn-[a-z]+|logo|logo-lockup)\.(jpe?g|png|webp)$/i.test(f))
     /* Deterministic ordering. The old comparator derived a number with
        parseInt(f.replace(/^\D+/,'')) which is NaN for hero0, ad5, ad9m and the
        cat- and bn- files, so their relative order came from readdir and changed
@@ -217,13 +217,51 @@ const path = require('path');
 
   html = html.replace(/\/\*IMG-START\*\/[\s\S]*?\/\*IMG-END\*\//, () => block);
 
+  /* ------------------------------------------------------------------
+     INLINE ANY IMAGE REFERENCED FROM STATIC MARKUP.
+
+     The logo and the splash lockup are written into the HTML by hand, so they
+     do not pass through render() and were never covered by the blob above.
+     They kept pointing at images/logo.webp, and the Vercel project serves ONLY
+     index.html: every /images/* request falls through to the SPA fallback and
+     returns HTML. Result: the header logo 404'd on the live site and the alt
+     text "SWAPITOUT" rendered in its place - a regression that no local test
+     could have caught, because file:// resolves the path happily.
+
+     Any src="images/x.webp" still present after the blob is built is now
+     rewritten to the inlined data URI, so a static image can never depend on
+     the host serving files again.
+     ------------------------------------------------------------------ */
+  const staticRefs = [...new Set(
+    [...html.matchAll(/src="images\/([A-Za-z0-9_-]+)\.(?:webp|png|jpe?g)"/g)]
+      .map(m => m[1])
+  )].filter(k => map[k] || gal[k]);
+
+  for (const k of staticRefs) {
+    const uri = map[k] || gal[k];
+    const re = new RegExp('src="images/' + k + '\\.(?:webp|png|jpe?g)"', 'g');
+    html = html.replace(re, 'src="' + uri + '"');
+  }
+  if (staticRefs.length) {
+    process.stdout.write(
+      `inlined ${staticRefs.length} static image reference(s) from markup: ` +
+      staticRefs.join(', ') + '\n');
+  }
+
+  /* The hero preload below still points at images/hero0.webp for the same
+     reason. It is a link, not a src, and a failed preload is only a wasted
+     hint - but it is also a request that 404s, so it is emitted as the data
+     URI too. */
+
+
   /* Preload the one image that is above the fold. Without this the hero
      photograph is discovered only after the script that renders it has run,
      which costs an extra round trip on first paint. */
+  const heroUri = map['hero0'] || gal['hero0'] || 'images/hero0.webp';
   const heroPreload =
-    '<link rel="preload" as="image" href="images/hero0.webp" fetchpriority="high">';
+    '<link rel="preload" as="image" href="' + heroUri + '" fetchpriority="high">';
   html = html.replace(
-    /<link rel="preload" as="image" href="images\/hero0\.webp"[^>]*>\n?/,
+    /<link rel="preload" as="image" href="(?:images\/hero0\.webp|data:image\/webp)[^"]*"[^>]*>\n?/,
     ''
   );
   html = html.replace('<link rel="preconnect" href="https://fonts.googleapis.com">',
