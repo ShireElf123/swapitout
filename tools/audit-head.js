@@ -51,10 +51,12 @@ if (ld) {
   } catch (e) { fail('JSON-LD does not parse: ' + e.message); }
 }
 
-// h1 discipline: exactly one per rendered view. Static check is that the hero
-// emits one and only one h1 literal.
-const heroH1 = (html.match(/'<h1>':'<h2 class="s-h">'/g) || []).length;
-heroH1 ? ok('hero emits one h1 and h2 for the other slides') : fail('hero h1/h2 switch not found');
+// h1 discipline: exactly one per rendered view. The baked homepage markup is
+// the rendered view, so count literal h1 elements inside the prerender block.
+const pre = html.split('<!--PRERENDER-START-->')[1] || '';
+const preEnd = pre.split('<!--PRERENDER-END-->')[0];
+const h1s = (preEnd.match(/<h1[\s>]/g) || []).length;
+h1s === 1 ? ok('rendered homepage carries exactly one h1') : fail('rendered homepage carries ' + h1s + ' h1 elements, want exactly 1');
 
 console.log(bad ? `audit-head: ${bad} FAIL` : 'audit-head: document head is complete');
 process.exit(bad ? 1 : 0);

@@ -20,7 +20,9 @@ const path = require('path');
 const HARNESS = process.env.QA_HARNESS || '/tmp/qatools/harness.js';
 
 // Product plate wells are meant to inset the plate: that 88-94% is the design.
-const PLATE_WELLS = /(^|\s)(im|ci|cr-i|p|shot|ptile-shot)(\s|$)/;
+// The mosaic cards (mc) belong here too: a product sits on a tinted card by
+// design and is meant to occupy only part of it, like a plate on a page.
+const PLATE_WELLS = /(^|\s)(im|ci|cr-i|p|shot|ptile-shot|mc)(\s|$)/;
 
 async function main() {
   let harness;
@@ -52,6 +54,8 @@ async function main() {
       const wells = new RegExp(wellSrc);
       const out = [];
       for (const img of document.images) {
+        // Also skip a product sitting inside a mosaic card (see PLATE_WELLS).
+        if (img.closest('.mc')) continue;
         if (img.parentElement.matches('.im,.ci,.cr-i,.p,.shot,.ptile-shot')) continue;
         /* Measure against the nearest CLIPPING frame, not the immediate
            parent. The clearance-strip bug had a wrapper that was itself the
