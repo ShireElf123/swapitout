@@ -251,3 +251,29 @@ regenerating 11 products for. It is recorded here, and the fixer is preserved
 at `audit/tools/soften-shadow-edges.py` should the client ever want the whole
 catalogue touched up. Adopting it would also change nearly every plate, which
 the brief rules out ("do not generate unnecessary replacements").
+
+---
+
+## 9. p12 — CORRECTED: was wrongly classified clean
+
+**The earlier "clean" verdict was unsound.** It rested on "0 strongly saturated
+pixels", which proves nothing about edge definition or surface smudges — a
+different measurement entirely. Measured properly:
+
+| Property | p12 as shipped | What it means |
+|---|---|---|
+| Max saturation (free-range) | 30 | no rainbow strip survives; that earlier claim does not reproduce |
+| Body luminance vs background | **242 against 255** | only 13 levels of separation |
+| Left edge ramp | **10+ levels over ~1px, with muddy intermediates (142, 180, 191)** | soft, hazy cut-out edge |
+| Chin surface (x350–650, y856–880) | mean 241 with **std dropping to 1.2** | faint horizontal smudge streak |
+
+So the smudge and the soft-edge problem are **both real**, and the earlier
+recommendation was right: generate a fresh, properly lit white iPhone rather
+than rescue the cut-out.
+
+**p12 is now regenerated and staged** (`audit/candidates/p12-batch1.webp`).
+Body reads at 240.4, edge is crisp, chin is clean. The "rainbow strip" claim is
+recorded as **not reproducible** — I am not going to fix `p12`.
+
+Lesson recorded: saturation count is not an edge or smudge test. Any future
+"clean" verdict on a white-on-white product needs an edge-ramp measurement.
