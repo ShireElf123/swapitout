@@ -160,3 +160,56 @@ chosen deliberately over invented lettering.
 - Did not remove the Canon L-series red ring, p8's on-screen UI colours, or the
   teal Android screen on p1.
 - Did not merge, promote or deploy anything.
+
+---
+
+## 6. Systemic finding: clipped contact shadows (measured)
+
+Corrects an earlier hand-waved claim of "14 of 18". Measured properly: for every
+plate, the modal row where the shadow meets the background, the **single-row
+jump** at that row, and the **width of the span** showing it. A real shadow
+fades over many rows; a masked cut-out steps several levels in one row across
+hundreds of pixels.
+
+Data: `audit/shadow-edges.json`.
+
+| Plate | Cut row | Row jump | Span | Verdict |
+|---|---|---|---|---|
+| p0 | 853 | 8.9 | 407 px | **clipped** |
+| p1 | 948 | 3.3 | 93 px | **clipped** |
+| p2 | 901 | 7.1 | 422 px | **clipped** |
+| p3 | 813 | 3.1 | 251 px | **clipped** |
+| p4 | 958 | 3.2 | 117 px | **clipped** |
+| p5 | 964 | 5.6 | 199 px | **clipped** |
+| p6 | 816 | 5.3 | 422 px | **clipped** |
+| p10 | 852 | 6.2 | 422 px | **clipped** |
+| p11 | 962 | 8.9 | 197 px | **clipped** |
+| p16 | 962 | 5.8 | 176 px | **clipped** |
+| p17 | 950 | 4.3 | 100 px | **clipped** |
+| p7 | 966 | 1.8 | 341 px | natural |
+| p8 | 939 | 1.7 | 100 px | natural |
+| p12 | 939 | 2.3 | 186 px | natural |
+| p13 | 723 | 1.0 | 33 px | natural |
+| p15 | 840 | 0.7 | 224 px | natural |
+| p9, p14 | — | — | — | measured as scattered, i.e. no single straight cut |
+
+**11 of 18 clipped, 5 natural, 2 inconclusive.**
+
+Two caveats, stated deliberately:
+
+1. p0 and p10 show a jump of ~6–9 levels into a value of ~245, then reach pure
+   white about 30 rows lower. That is consistent with a product that has a flat
+   base **plus** a soft shadow; the "jump" is the base edge, not necessarily a
+   mask. They are grouped with the clipped set because the step is large, but
+   they are the weakest cases.
+2. a single-row step of 3 levels against a 250 background is at the edge of
+   perceptibility. This is a real artefact of cut-out compositing, but it is
+   **not** what makes an image look unprofessional at card size. The visible
+   defects remain p2's rectangular grey block and shadow edge, p6's fabricated
+   text, p3's strips and p7's garbled branding.
+
+The practical conclusion: the brief's worry about "unnatural shadows" is
+justified but is **one systemic compositing artefact across most of the
+catalogue**, not sixteen separate repairs. Fixing it for every plate means
+regenerating nearly the whole catalogue, which conflicts with "do not generate
+unnecessary replacements".

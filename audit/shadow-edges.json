@@ -1,0 +1,130 @@
+[
+ {
+  "plate": "p0",
+  "cut_row": 853,
+  "row_jump": 8.9,
+  "span_px": 407,
+  "value_at_cut": 245.6,
+  "verdict": "CLIPPED"
+ },
+ {
+  "plate": "p1",
+  "cut_row": 948,
+  "row_jump": 3.3,
+  "span_px": 93,
+  "value_at_cut": 250.8,
+  "verdict": "CLIPPED"
+ },
+ {
+  "plate": "p2",
+  "cut_row": 901,
+  "row_jump": 7.1,
+  "span_px": 422,
+  "value_at_cut": 247.4,
+  "verdict": "CLIPPED"
+ },
+ {
+  "plate": "p3",
+  "cut_row": 813,
+  "row_jump": 3.1,
+  "span_px": 251,
+  "value_at_cut": 250.9,
+  "verdict": "CLIPPED"
+ },
+ {
+  "plate": "p4",
+  "cut_row": 958,
+  "row_jump": 3.2,
+  "span_px": 117,
+  "value_at_cut": 250.7,
+  "verdict": "CLIPPED"
+ },
+ {
+  "plate": "p5",
+  "cut_row": 964,
+  "row_jump": 5.6,
+  "span_px": 199,
+  "value_at_cut": 248.2,
+  "verdict": "CLIPPED"
+ },
+ {
+  "plate": "p6",
+  "cut_row": 816,
+  "row_jump": 5.3,
+  "span_px": 422,
+  "value_at_cut": 248.3,
+  "verdict": "CLIPPED"
+ },
+ {
+  "plate": "p7",
+  "cut_row": 966,
+  "row_jump": 1.8,
+  "span_px": 341,
+  "value_at_cut": 253.0,
+  "verdict": "natural"
+ },
+ {
+  "plate": "p8",
+  "cut_row": 939,
+  "row_jump": 1.7,
+  "span_px": 100,
+  "value_at_cut": 252.4,
+  "verdict": "natural"
+ },
+ {
+  "plate": "p10",
+  "cut_row": 852,
+  "row_jump": 6.2,
+  "span_px": 422,
+  "value_at_cut": 248.0,
+  "verdict": "CLIPPED"
+ },
+ {
+  "plate": "p11",
+  "cut_row": 962,
+  "row_jump": 8.9,
+  "span_px": 197,
+  "value_at_cut": 245.2,
+  "verdict": "CLIPPED"
+ },
+ {
+  "plate": "p12",
+  "cut_row": 939,
+  "row_jump": 2.3,
+  "span_px": 186,
+  "value_at_cut": 251.6,
+  "verdict": "natural"
+ },
+ {
+  "plate": "p13",
+  "cut_row": 723,
+  "row_jump": 1.0,
+  "span_px": 33,
+  "value_at_cut": 253.0,
+  "verdict": "natural"
+ },
+ {
+  "plate": "p15",
+  "cut_row": 840,
+  "row_jump": 0.7,
+  "span_px": 224,
+  "value_at_cut": 253.6,
+  "verdict": "natural"
+ },
+ {
+  "plate": "p16",
+  "cut_row": 962,
+  "row_jump": 5.8,
+  "span_px": 176,
+  "value_at_cut": 248.0,
+  "verdict": "CLIPPED"
+ },
+ {
+  "plate": "p17",
+  "cut_row": 950,
+  "row_jump": 4.3,
+  "span_px": 100,
+  "value_at_cut": 250.2,
+  "verdict": "CLIPPED"
+ }
+]
