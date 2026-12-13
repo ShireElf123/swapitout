@@ -241,24 +241,40 @@ const path = require('path');
 /* Kept deliberately simple and reversible: if the markers are absent we return
    the document untouched rather than guessing. */
 function splitImageDataScript(doc) {
-  // Idempotent: the built file is the build input on the next run, so bail if
-  // the split has already happened. Without this, each build injected another
-  // empty <script> pair and eventually left an unbalanced document.
-  if (doc.indexOf('id="__imgdata"') >= 0) return doc;
-  const end = doc.indexOf('/*IMG-END*/');
-  if (end < 0) return doc;
-  const afterImg = end + '/*IMG-END*/'.length;
-  const close = doc.indexOf('</script>', afterImg);
-  if (close < 0) return doc;
-  const openTag = doc.lastIndexOf('<script>', doc.indexOf('/*IMG-START*/'));
-  if (openTag < 0) return doc;
+  /* Put the image data in its own <script> and tag it, so the parser reaches
+     <main> and the render call without first walking a 1.5 MB string literal,
+     and so later runs can find the block again.
 
-  const withId = doc.slice(0, openTag) + '<script id="__imgdata">' +
-    doc.slice(openTag + '<script>'.length);
-  const reEnd = withId.indexOf('/*IMG-END*/') + '/*IMG-END*/'.length;
-  const reClose = withId.indexOf('</script>', reEnd);
-  return withId.slice(0, reClose) + '\n</script>\n<script>\n' +
-    withId.slice(reClose + '</script>'.length);
+     Two states have to round-trip, because the built file is the next build's
+     input:
+       (a) one script holding image data + all the logic -> split it;
+       (b) already split but stripped of the tag          -> re-tag it.
+     An earlier version only handled (a) and returned early on (b), so the id
+     vanished on the next build and the audit had nothing to recognise. */
+  const imgStart = doc.indexOf('/*IMG-START*/');
+  if (imgStart < 0) return doc;
+  const imgEnd = doc.indexOf('/*IMG-END*/');
+  if (imgEnd < 0) return doc;
+
+  const openTagStart = doc.lastIndexOf('<script', imgStart);
+  if (openTagStart < 0) return doc;
+  const openTagEnd = doc.indexOf('>', openTagStart) + 1;
+
+  let bodyEnd = imgEnd + '/*IMG-END*/'.length;
+  const close = doc.indexOf('</script>', bodyEnd);
+  if (close < 0) return doc;
+
+  const imgBody = doc.slice(openTagEnd, bodyEnd);
+  const logicBody = doc.slice(bodyEnd, close);
+
+  const head = doc.slice(0, openTagStart) + '<script id="__imgdata">' + imgBody;
+
+  // Nothing but whitespace after the image block: already split, just re-tag.
+  if (!logicBody.trim()) {
+    return head + doc.slice(bodyEnd);
+  }
+  // Otherwise move the logic into its own script.
+  return head + '</script>\n<script>' + logicBody + doc.slice(close);
 }
 
   /* Fail loudly rather than emitting a broken page. The previous failure mode
@@ -274,6 +290,24 @@ function splitImageDataScript(doc) {
   }
   if (html.length < 500000) {
     throw new Error(`built document is suspiciously small: ${html.length} bytes`);
+  }
+
+  /* Refuse to ship a page whose content depends on JavaScript to become
+     visible, or whose image blob swallows the whole script. Both faults
+     produced a nav + footer + blank catalogue on a real phone. */
+  {
+    const { execFileSync } = require('child_process');
+    fs.writeFileSync(indexFile, html);
+    try {
+      const out = execFileSync(process.execPath, [path.join(__dirname, 'audit-render.js')], {
+        encoding: 'utf8',
+      });
+      process.stdout.write(out);
+    } catch (err) {
+      process.stdout.write(err.stdout || '');
+      process.stderr.write(err.stderr || '');
+      process.exit(1);
+    }
   }
 
   fs.writeFileSync(indexFile, html);
