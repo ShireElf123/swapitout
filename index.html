@@ -141,7 +141,7 @@ img{display:block;max-width:100%}
 
 /* ============ HEADER ============ */
 header{background:var(--bg);position:sticky;top:0;z-index:40;border-bottom:1px solid var(--line)}
-.hd{display:flex;align-items:center;gap:26px;padding:14px 0}
+.hd{display:flex;align-items:center;gap:26px;padding:16px 0}
 .logo{font-family:'Baloo 2',Roboto,sans-serif;font-weight:800;font-size:26px;line-height:1;color:var(--r);-webkit-text-stroke:5px var(--y);paint-order:stroke fill;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .logo svg{width:28px;height:28px;transition:transform .7s var(--ease)}
 .logo:hover svg{transform:rotate(180deg)}
@@ -159,15 +159,39 @@ header{background:var(--bg);position:sticky;top:0;z-index:40;border-bottom:1px s
 .ic b.pop{animation:pop .35s var(--ease)}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
 
-/* ============ NAV ============ */
-nav{background:var(--r);color:#fff}
-nav .w{display:flex;gap:26px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+/* ============ NAV ============
+   Was: a separate saturated red band stacked under a white header, with a
+   marquee under that. Four horizontal bars before any content, which is what
+   made the top of the page read as a template rather than a shop.
+
+   Now: the header and the navigation are ONE surface. Utility strip, then the
+   logo/search/actions row, then a quiet nav row on the same white, separated
+   by hairlines rather than colour. The red is kept for the things the eye
+   should actually hit: the search button, the cart count, the active link.
+   This is also the same language as the phone menu panel, so the two match. */
+header{background:#fff;border-bottom:1px solid var(--line)}
+.top{background:#fff;color:var(--mut);border-bottom:1px solid var(--line-2)}
+.top span:last-child{color:var(--mut);opacity:1}
+.top a{color:var(--ink)}
+nav{background:#fff;color:var(--ink);border-top:1px solid var(--line-2)}
+nav .w{display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;
+  scrollbar-width:none;padding:0 var(--gutter)}
 nav .w::-webkit-scrollbar{display:none}
-nav a,nav button{padding:12px 0;font-weight:500;position:relative;font-size:13px;display:inline-flex;align-items:center;gap:5px}
-nav a:after,nav button:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--y);transform:scaleX(0);transform-origin:left;transition:transform .28s var(--ease)}
+nav a,nav button{padding:14px 12px;font-weight:600;position:relative;font-size:12.5px;
+  letter-spacing:.02em;display:inline-flex;align-items:center;gap:6px;
+  color:#3c4252;border-radius:6px;transition:color .2s,background .2s}
+nav a:hover,nav button:hover{color:var(--ink);background:var(--soft)}
+nav a:after,nav button:after{content:"";position:absolute;left:12px;right:12px;bottom:6px;
+  height:2px;background:var(--r);transform:scaleX(0);transform-origin:left;
+  transition:transform .28s var(--ease);border-radius:2px}
 nav a:hover:after,nav button:hover:after{transform:none}
-nav .rt{margin-left:auto;color:var(--y);font-weight:700}
+nav a.active{color:var(--ink)}
 nav a.active:after{transform:none}
+nav .rt{margin-left:auto;color:var(--r);font-weight:800;gap:8px}
+nav .rt:after{display:none}
+/* the first item starts flush with the page gutter */
+nav .w > a:first-child{padding-left:0}
+nav .w > a:first-child:after{left:0}
 
 /* ============ BUTTONS ============ */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--r);color:#fff;padding:14px 30px;border-radius:3px;font-weight:700;font-size:12px;letter-spacing:.6px;transition:background .22s,transform .22s var(--ease),box-shadow .22s}
@@ -204,19 +228,24 @@ nav a.active:after{transform:none}
 .s.right .in{margin-left:auto;padding:0 64px 0 0;text-align:right;align-items:flex-end}
 .s.light .in{color:#0d0f14}
 .s.light{--eyebrow:var(--r)}
-.s small[class]{display:inline-flex;align-items:center;gap:8px;font-size:10.5px;font-weight:700;letter-spacing:1.8px;
-  color:var(--y);margin-bottom:16px;text-transform:uppercase}
+.s small[class]{display:inline-flex;align-items:center;gap:10px;font-size:10.5px;
+  font-weight:800;letter-spacing:2.4px;color:var(--y);margin-bottom:22px;
+  text-transform:uppercase}
 .s small[class]:before{content:"";width:22px;height:1px;background:currentColor;display:block}
 .s.right small[class]{flex-direction:row-reverse}
 .s.light small[class]{color:var(--r)}
 /* headline */
-.s h1{font-size:clamp(30px,3.6vw,50px);line-height:1.02;font-weight:900;letter-spacing:-2px;margin:0 0 16px;
-  text-shadow:0 2px 24px rgba(0,0,0,.4)}
+/* Agency masthead type: larger, tighter, on a soft optical shadow rather
+   than a hard one. clamp() keeps it from swallowing a 1280px window. */
+.s h1{font-size:clamp(36px,4.35vw,60px);line-height:1.0;font-weight:900;
+  letter-spacing:-2.4px;margin:0 0 20px;max-width:20ch;
+  text-shadow:0 4px 40px rgba(0,0,0,.45)}
 .s.light h1{text-shadow:none}
 .s h1 em{font-style:normal;color:var(--y)}
 .s.light h1 em{color:var(--r)}
-.s p{font-size:15px;line-height:1.6;max-width:400px;margin:0 0 26px;color:rgba(255,255,255,.82);
-  text-shadow:0 1px 12px rgba(0,0,0,.35)}
+.s p{font-size:clamp(14.5px,1.05vw,16.5px);line-height:1.65;max-width:44ch;
+  margin:0 0 30px;color:rgba(255,255,255,.80);
+  text-shadow:0 1px 14px rgba(0,0,0,.38)}
 .s.light p{color:#454b57;text-shadow:none}
 .s .cta{display:flex;gap:10px;flex-wrap:wrap}
 .s .btn.ghost{border-color:rgba(255,255,255,.5);color:#fff}
@@ -242,21 +271,34 @@ nav a.active:after{transform:none}
 .cnt b{color:#fff;font-size:15px}
 .s.right ~ .cnt{right:auto;left:64px}
 
-/* side promo cards — vertical stack, premium */
-.side{display:grid;gap:14px;grid-template-rows:repeat(3,1fr)}
-.sc{border-radius:6px;padding:22px;position:relative;overflow:hidden;display:flex;flex-direction:column;
-  justify-content:space-between;gap:10px;transition:transform .34s var(--ease),box-shadow .34s;color:#0d0f14}
-.sc:hover{transform:translateY(-4px);box-shadow:0 18px 38px rgba(0,0,0,.18)}
-.sc h3{font-size:19px;font-weight:900;letter-spacing:-.5px;line-height:1.12}
-.sc i{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.8px;display:flex;align-items:center;gap:6px}
-.sc .sub{font-size:11.5px;line-height:1.45;opacity:.72;font-weight:400}
-.sc svg{position:absolute;right:-12px;bottom:-14px;width:96px;height:96px;opacity:.9;transition:transform .4s var(--ease)}
-.sc:hover svg{transform:scale(1.12) rotate(-5deg)}
-.sc.a{background:var(--g)}
-.sc.b{background:var(--y)}
-.sc.c{background:#0d0f14;color:#fff}
-.sc.c i{color:var(--y)}
-.sc.c .sub{color:#9aa3b2;opacity:1}
+/* The three promo cards beside the hero used to be a green block, a yellow
+   block and a black block stacked next to a dark photograph. Three loud
+   saturated colours in a 300px column fought the hero image for attention and
+   made the masthead look like an ad grid.
+
+   They now share the hero's own dark surface and are separated by hairlines:
+   one continuous editorial panel, so the eye goes hero first and the promos
+   read as secondary detail. The accent colour appears once per card, on the
+   action line only. */
+.side{display:grid;gap:1px;grid-template-rows:repeat(3,1fr);background:rgba(255,255,255,.09);
+  border-radius:var(--r-sm);overflow:hidden;
+  box-shadow:0 1px 2px rgba(12,14,19,.06),0 30px 60px -34px rgba(12,14,19,.5)}
+.sc{border-radius:0;padding:24px 24px 22px;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+  background:#11141b;color:#fff;
+  transition:background .3s var(--ease)}
+.sc:hover{background:#171b24}
+.sc h3{font-size:17px;font-weight:800;letter-spacing:-.4px;line-height:1.14;color:#fff}
+.sc i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:1.3px;
+  display:flex;align-items:center;gap:7px;color:var(--y)}
+.sc i:after{content:"→";transition:transform .3s var(--ease)}
+.sc:hover i:after{transform:translateX(4px)}
+.sc .sub{font-size:11.5px;line-height:1.5;color:#98a1b2;font-weight:400;max-width:88%}
+/* a very quiet watermark, not a poster illustration */
+.sc svg{position:absolute;right:-16px;bottom:-18px;width:84px;height:84px;
+  opacity:.07;transition:transform .5s var(--ease),opacity .3s}
+.sc:hover svg{transform:scale(1.06);opacity:.11}
+.sc.c .sub{color:#98a1b2;opacity:1}
 
 /* mobile: photo becomes a top band, copy sits below on solid ground */
 @media(max-width:1024px){
@@ -604,11 +646,11 @@ footer a:hover{color:var(--y)}
 .btn.dark:hover{background:linear-gradient(180deg,#2d3444,#141821);box-shadow:var(--sh-md)}
 .btn.sm{border-radius:var(--r-xs)}
 
-header{box-shadow:0 1px 0 var(--line),0 8px 26px -18px rgba(12,14,19,.45)}
+header{box-shadow:none}
 .srch{border-radius:var(--r-sm);box-shadow:inset 0 1px 2px rgba(12,14,19,.04)}
 .srch:focus-within{box-shadow:0 0 0 4px rgba(216,31,42,.10),inset 0 1px 2px rgba(12,14,19,.03)}
-nav{background:linear-gradient(180deg,#e0242d,var(--r))}
-.ticker{background:linear-gradient(90deg,#0a0c11,#151a24,#0a0c11)}
+nav{background:#fff}
+.ticker{background:var(--soft);border-top:0}
 
 .fx input,.fx select,.fx textarea,.fx label.o{border-radius:var(--r-sm)}
 .fx input,.fx select,.fx textarea{box-shadow:inset 0 1px 2px rgba(12,14,19,.05);background:var(--paper)}
@@ -627,9 +669,8 @@ select{border-radius:var(--r-sm);box-shadow:inset 0 1px 2px rgba(12,14,19,.04)}
 .sl{border-radius:var(--r-lg);box-shadow:var(--sh-lg),0 0 0 1px rgba(12,14,19,.05)}
 .sc{border-radius:var(--r-md);box-shadow:var(--sh-sm)}
 .sc:hover{box-shadow:var(--sh-lg)}
-.sc.a{background:linear-gradient(160deg,#79cd49,var(--g))}
-.sc.b{background:linear-gradient(160deg,#ffe25c,var(--y))}
-.sc.c{background:linear-gradient(160deg,#1b212c,#0a0c11);box-shadow:var(--sh-md)}
+.sc.a,.sc.b,.sc.c{background:#11141b}
+.sc.a:hover,.sc.b:hover,.sc.c:hover{background:#171b24}
 
 .stats b{color:var(--ink)}
 .stats b span{color:var(--r)}
@@ -727,9 +768,10 @@ nav a:hover:after{animation:shimmer 1.1s linear infinite}
 
 /* ============ MEGA MENU (Shop by category dropdown) ============ */
 .mega{position:relative}
-.mega > button{font-weight:700;background:#b81a20;margin-left:-24px;padding-left:24px;padding-right:26px;
-  display:inline-flex;align-items:center;gap:7px;transition:background .2s}
-.mega > button:hover{background:#a3151b}
+.mega > button{font-weight:600;background:none;color:#3c4252;
+  display:inline-flex;align-items:center;gap:7px;transition:color .2s,background .2s}
+.mega > button:hover{background:var(--soft);color:var(--ink)}
+.mega.open > button{color:var(--ink);background:var(--soft)}
 .mega-mm{position:absolute;top:100%;left:0;width:290px;background:#fff;color:var(--ink);z-index:55;
   box-shadow:0 24px 60px rgba(0,0,0,.22);border-radius:0 0 4px 4px;padding:6px 0;display:none;
   opacity:0;transform:translateY(-8px);transition:opacity .22s var(--ease),transform .22s var(--ease)}
@@ -857,11 +899,16 @@ nav a:hover:after{animation:shimmer 1.1s linear infinite}
 .tilt{transition:transform .35s var(--ease);transform-style:preserve-3d;will-change:transform}
 
 /* ============ ANIMATION: MARQUEE TICKER BAR ============ */
-.ticker{background:#0d0f14;color:#fff;overflow:hidden;padding:9px 0;font-size:12px;letter-spacing:.4px}
+/* Was a near-black band: white header, red nav, black marquee, dark hero —
+   four competing surfaces before any content. As a quiet light strip it
+   separates the navigation from the hero and lets the hero be the darkest,
+   most important thing on the page. */
+.ticker{background:var(--soft);color:#5a6172;overflow:hidden;padding:11px 0;
+  font-size:11.5px;letter-spacing:.03em;border-bottom:1px solid var(--line-2)}
 .ticker div{display:flex;gap:44px;white-space:nowrap;animation:tk 26s linear infinite;width:max-content}
-.ticker span{display:inline-flex;align-items:center;gap:8px;color:#c7ccd6}
-.ticker span b{color:var(--y)}
-.ticker i{font-style:normal;color:var(--r)}
+.ticker span{display:inline-flex;align-items:center;gap:9px;color:#5a6172}
+.ticker span b{color:var(--ink)}
+.ticker i{font-style:normal;color:var(--r);opacity:.85}
 @keyframes tk{to{transform:translateX(-50%)}}
 .ticker:hover div{animation-play-state:paused}
 
@@ -1385,6 +1432,15 @@ aside button.on span{background:var(--r);color:#fff}
   /* the category bar keeps only what fits, and never scrolls */
   nav .w{gap:0;overflow:visible}
   nav a,nav button{padding:11px 0;font-size:12.5px}
+  /* narrowest phones: the two wordier labels shrink rather than push the
+     row off the screen */
+  @media(max-width:360px){
+    nav .w{gap:3px;padding:0 10px!important}
+    nav .w a,nav .w button{padding:11px 3px;font-size:11px}
+    #megaBtn{font-size:11px;gap:4px}
+    .mqb{font-size:11px}
+    .mqb .lbl{display:none}
+  }
   /* only what fits at 390px stays in the red bar; everything else lives in
      the menu panel, so nothing can run off the edge */
   /* The phone bar carries three things only: Home, the category entry and
@@ -1393,9 +1449,16 @@ aside button.on span{background:var(--r);color:#fff}
      icons directly above, so repeating them here was pure clutter. */
   nav .w a{display:none!important}
   nav .w a.mkeep{display:inline-flex!important}
-  nav .w{gap:16px}
+  /* 390 minus two 18px gutters leaves 354; the four controls measure ~355
+     with default padding, which pushed the Menu button 11px past the edge.
+     Tightening the bar's gap and the Menu control buys it back. */
+  nav .w{gap:6px}
+  nav .w a,nav .w button{padding:11px 5px}
+  nav .w .mqb{padding:11px 0 11px 2px;margin-left:0}
   .mqb{margin-left:auto;display:inline-flex;align-items:center;
-    background:none;border:0;color:var(--y);font-weight:700;font-size:12.5px;
+    /* was brand yellow on what is now a white bar — unreadable. Red is the
+       accent the rest of the site uses for actions. */
+    background:none;border:0;color:var(--r);font-weight:800;font-size:12.5px;
     padding:11px 0;cursor:pointer}
   /* search trigger, pushed right next to the icons */
   .sqbtn{order:2;margin-left:auto;flex:0 0 auto;width:44px;height:44px;
@@ -1431,14 +1494,12 @@ aside button.on span{background:var(--r);color:#fff}
    of the window with only a small inset on desktop and none on a phone,
    and the copy sits on a proper editorial baseline.
    ========================================================= */
-.hero{grid-template-columns:minmax(0,1fr) 300px;gap:10px;
-  padding:10px max(var(--gutter),10px) 0;max-width:none}
-.sl{border-radius:var(--r-sm);min-height:min(74vh,600px);
-  box-shadow:0 1px 2px rgba(12,14,19,.05),0 30px 60px -30px rgba(12,14,19,.45)}
-.s .in{padding:0 0 0 clamp(28px,4vw,68px);max-width:590px}
-.s h1{letter-spacing:-2.4px;margin-bottom:18px}
-.s .eyebrow,.s small[class]{margin-bottom:18px}
-.s p{max-width:430px;margin-bottom:28px}
+.hero{grid-template-columns:minmax(0,1fr) 320px;gap:12px;
+  padding:14px max(var(--gutter),10px) 0;max-width:none}
+.sl{border-radius:10px;min-height:min(78vh,660px);
+  box-shadow:0 1px 2px rgba(12,14,19,.05),0 40px 80px -40px rgba(12,14,19,.5)}
+.s .in{padding:0 0 0 clamp(32px,5vw,88px);max-width:700px}
+.s .eyebrow,.s small[class]{margin-bottom:22px}
 /* the caption chip under the hero dots */
 .hero .cap{display:flex;align-items:center;justify-content:space-between;
   gap:16px;padding:12px 4px 0;font-size:11.5px;color:var(--mut);letter-spacing:.02em}
@@ -2016,8 +2077,12 @@ aside button.on span{background:var(--r);color:#fff}
       `nav .w` is a flex row with gap 0 on mobile and `nav a` has horizontal
       padding 0, so every label ran together. */
 @media(max-width:1024px){
-  nav .w{gap:22px!important;padding:0 var(--gutter)!important}
-  nav a,nav button{padding:11px 0!important;font-size:12.5px!important;white-space:nowrap}
+  /* gap and padding used to be forced here with !important, which is why the
+     phone bar could not be made to fit: it kept 22px between four controls
+     plus full pill padding on each, and pushed Menu 11px off the right edge.
+     The spacing now lives with the rest of the phone bar rules. */
+  nav .w{padding:0 var(--gutter)!important}
+  nav a,nav button{font-size:12.5px;white-space:nowrap}
 }
 
 /* 7. "VIEW ALL" WAS A LOUD YELLOW BLOCK ABOVE A WALL OF PILLS.
@@ -4198,7 +4263,7 @@ main > .w:last-child{margin-bottom:var(--sec-gap)!important}
     <a class="dsk" href="#swap" data-page="swap">Sell or swap</a>
     <a class="dsk" href="#about" data-page="about">About</a>
     <a class="dsk" href="#contact" data-page="contact">Contact</a>
-    <button type="button" class="mqb" id="mnavBtn">☰ Menu</button>
+    <button type="button" class="mqb" id="mnavBtn" aria-label="Menu">☰<span class="lbl">Menu</span></button>
     <a class="rt" href="#cart" data-page="cart">Cart · R<span id="ctN">0</span></a>
   </div></nav>
   <div class="ticker"><div id="ticker"></div></div>
