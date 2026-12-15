@@ -56,6 +56,11 @@ async function main() {
       for (const img of document.images) {
         // Also skip a product sitting inside a mosaic card (see PLATE_WELLS).
         if (img.closest('.mc')) continue;
+        /* Card-angle controls are intentionally small previews, not image
+           wells. Their job is to let a shopper scan alternate views without
+           expanding the card, so measuring them against the enclosing rail
+           would report the rail as the image's box. */
+        if (img.closest('.card-angles')) continue;
         /* The logo is not in an image well: it is a fixed-aspect wordmark
            letterboxed inside a 44px touch target, so it can never fill that
            box. It is never cropped - height is fixed and width follows the
