@@ -90,10 +90,10 @@ function prerender(html, imgMap, galMap) {
 
   const START = '<!--PRERENDER-START-->';
   const END = '<!--PRERENDER-END-->';
-  const re = /<main id="app">[\s\S]*?<\/main>/;
+  const re = /<main id="app"(?:\s+tabindex="-1")?>[\s\S]*?<\/main>/;
   if (!re.test(html)) throw new Error('<main id="app"> not found');
 
-  const out = html.replace(re, () => '<main id="app">' + START + markup + END + '</main>');
+  const out = html.replace(re, () => '<main id="app" tabindex="-1">' + START + markup + END + '</main>');
 
   /* jsdom keeps the page's timers and intervals alive. The page starts a
      slider interval and several rAF loops, so without this the build process

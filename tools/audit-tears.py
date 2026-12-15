@@ -67,8 +67,13 @@ def tear_score(path):
         inside = white[first:last]
         if inside.sum() < (last - first) * MIN_RUN:
             continue
-        # product must be present above, so this white is a hole in the device
+        # Product must be present immediately above AND below, so this white
+        # is a hole in the device rather than the open space beneath a TV
+        # frame or stand. A real gash through a bezel keeps the dark body on
+        # both sides of the suspicious row.
         if (g[y - 3, first:last] < DARK).mean() <= 0.5:
+            continue
+        if (g[y + 3, first:last] < DARK).mean() <= 0.5:
             continue
 
         rows += 1
