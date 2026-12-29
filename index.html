@@ -6071,7 +6071,7 @@ function summaryLines(){
 
 /* coupon entry */
 function couponBox(){
-  if(COUPON) return '<div class="cpn-ok" style="margin:12px 0 4px">✓ '+COUPON+' applied · <button id="cpRemove" style="font-size:11px;color:var(--mut);text-decoration:underline">remove</button></div>';
+  if(COUPON && COUPONS[COUPON]) return '<div class="cpn-ok" style="margin:12px 0 4px">✓ '+COUPON+' applied · <button id="cpRemove" style="font-size:11px;color:var(--mut);text-decoration:underline">remove</button></div>';
   return '<div class="cpn"><input id="cpCode" placeholder="Discount code" aria-label="Discount code"><button id="cpApply">APPLY</button></div>'
     + '<p style="font-size:10.5px;color:var(--mut);margin:0 0 10px;letter-spacing:.02em">Try <b style="color:var(--ink)">SWAP10</b> or <b style="color:var(--ink)">EDENVALE15</b></p>';
 }
