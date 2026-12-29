@@ -60,7 +60,7 @@ const path = require('path');
   const before = html;
   html = html.replace(STALE, (m) => {
     // leave genuine third-party hosts alone
-    if (/vercel\.app|schema\.org|fonts\.|cdn|google|facebook|twitter|x\.com/i.test(m)) return m;
+    if (/vercel\.app|schema\.org|fonts\.|cdn|google|facebook|twitter|x\.com|wa\.me/i.test(m)) return m;
     return ORIGIN;
   });
   if (before !== html) {
