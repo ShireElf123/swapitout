@@ -4766,6 +4766,21 @@ body:has(.cmp-bar.on) .wa-float{bottom:112px}
 }
 @media(prefers-reduced-motion:reduce){.wa-meter i{transition:none}}
 
+
+
+/* ---------------------------------------------------------------------
+   WHATSAPP CHECKOUT CONCIERGE
+   --------------------------------------------------------------------- */
+.wa-checkout{margin-top:18px;padding:18px;border:1px solid #b8e8c7;border-radius:var(--r-lg);background:linear-gradient(145deg,#0d2116,#153822);color:#fff;box-shadow:0 14px 30px rgba(10,70,30,.12)}
+.wa-checkout .wa-checkout-head{display:flex;align-items:flex-start;gap:10px}.wa-checkout .wa-mark{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:#25d366;color:#082b16}
+.wa-checkout .wa-mark svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wa-checkout .wa-kicker{display:block;color:#7cf0a6;font-size:9px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}.wa-checkout h3{margin:3px 0 0;font-size:19px;line-height:1.1;letter-spacing:-.03em}.wa-checkout>p{margin:12px 0;color:rgba(255,255,255,.7);font-size:11px;line-height:1.55}
+.wa-checkout-form{display:grid;gap:10px}.wa-checkout-form label{color:rgba(255,255,255,.86);font-size:10px;font-weight:800}.wa-checkout-form input,.wa-checkout-form select,.wa-checkout-form textarea{width:100%;margin-top:5px;padding:10px 11px;border:1px solid rgba(255,255,255,.2);border-radius:var(--r-sm);background:rgba(255,255,255,.1);color:#fff;outline:0;font:inherit;font-size:16px}.wa-checkout-form input::placeholder,.wa-checkout-form textarea::placeholder{color:rgba(255,255,255,.45)}.wa-checkout-form select option{color:var(--ink);background:#fff}.wa-checkout-form input:focus,.wa-checkout-form select:focus,.wa-checkout-form textarea:focus{border-color:#7cf0a6;box-shadow:0 0 0 3px rgba(37,211,102,.15)}
+.wa-checkout-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wa-checkout-preview{border:1px solid rgba(255,255,255,.14);border-radius:4px;background:rgba(0,0,0,.2);overflow:hidden}.wa-checkout-preview>span{display:block;padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.48);font-size:9px;font-weight:900;letter-spacing:.1em}.wa-checkout-preview pre{max-height:160px;margin:0;padding:10px;overflow:auto;white-space:pre-wrap;word-break:break-word;color:rgba(255,255,255,.78);font:10px/1.48 ui-monospace,SFMono-Regular,Menlo,monospace}.wa-checkout .wa-check{display:flex;align-items:flex-start;gap:8px;color:rgba(255,255,255,.68);font-size:10px;font-weight:500;line-height:1.4}.wa-checkout .wa-check input{width:17px;height:17px;flex:0 0 auto;margin:0;accent-color:#25d366}.wa-checkout-submit{min-height:45px;border-radius:var(--r-sm);background:#25d366;color:#082b16;font-size:10px;font-weight:900;letter-spacing:.07em}.wa-checkout-submit:hover{background:#7cf0a6}.wa-checkout-note{margin:0!important;color:rgba(255,255,255,.45)!important;font-size:10px!important}.drawer-f .wa-drawer{background:#25d366;color:#082b16}.drawer-f .wa-drawer:hover{background:#7cf0a6}
+@media(max-width:768px){.wa-checkout-grid{grid-template-columns:1fr}.wa-checkout{padding:16px}.wa-checkout-preview pre{max-height:130px}}
+.checkout-aside{display:grid;gap:18px;align-self:start;position:sticky;top:96px}.checkout-aside .sm3{position:static}.checkout-intro p{max-width:620px;color:var(--mut);font-size:13px;line-height:1.65}.checkout-address.is-hidden{display:none}.wa-checkout-preview{margin-top:14px}.wa-checkout .wa-checkout-note{margin-top:12px!important}
+@media(max-width:1024px){.checkout-aside{position:static}}
+
+
 </style>
 </head>
 <body>
@@ -4970,7 +4985,7 @@ Details: Add a short description</pre></div></div></div><form class="fx" id="waF
 
 <!-- slide-out cart drawer -->
 <div class="drawer-bg" id="drawerBg"></div>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Cart">
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Cart" aria-hidden="true">
   <div class="drawer-h"><h3>Your cart</h3><button id="drawerClose" aria-label="Close cart">✕</button></div>
   <div class="drawer-b" id="drawerBody"></div>
   <div class="drawer-f" id="drawerFoot"></div>
@@ -5187,7 +5202,7 @@ function cartCount(){ var n=0,k; for(k in CART) n+=CART[k]; return n; }
 function cartTotal(){ var t=0,k; for(k in CART){ var p=byCode(k); if(p) t+=p.pr*CART[k]; } return t; }
 function wishCount(){ var n=0,k; for(k in WISH) if(WISH[k]) n++; return n; }
 var DELIV = function(t){ return t>750||t===0 ? 0 : 75; };
-function discFor(t){ return COUPON ? Math.round(t*COUPONS[COUPON]) : 0; }
+function discFor(t){ return COUPON && COUPONS[COUPON] ? Math.round(t*COUPONS[COUPON]) : 0; }
 function cartNet(){ return Math.max(0, cartTotal()-discFor(cartTotal())); }
 function trackRecent(code){
   RECENT = [code].concat(RECENT.filter(function(c){ return c!==code; })).slice(0,8);
@@ -5426,6 +5441,71 @@ function initWaStudio(){
   if(copy) copy.addEventListener("click",function(){copyWaText(waMessageFor(f));});
   update();
 }
+var WA_CHECKOUT_TEMPLATES={
+  confirm:"confirm this order and arrange collection",
+  delivery:"ask about delivery for this order",
+  reserve:"reserve this cart while I arrange payment",
+  trade:"ask about trading in my old tech against this order",
+  advice:"ask a question about this order"
+};
+function checkoutDeliveryFor(f){
+  var selected=f.querySelector('input[name="d"]:checked');
+  return selected ? selected.value : "collect";
+}
+function checkoutPaymentFor(f){
+  var selected=f.querySelector('input[name="pay"]:checked');
+  return selected ? selected.parentNode.textContent.replace(/\s+/g," ").trim() : "Pay in store";
+}
+function waCheckoutMessageFor(f){
+  var v=f.elements, subtotal=cartTotal(), net=cartNet(), deliveryType=checkoutDeliveryFor(f);
+  var delivery=deliveryType==="delivery"?DELIV(net):0;
+  var items=Object.keys(CART).map(function(k){
+    var p=byCode(k);
+    return p ? CART[k]+" x "+p.n+" — "+rand(p.pr*CART[k]) : "";
+  }).filter(Boolean).join("\n");
+  var template=WA_CHECKOUT_TEMPLATES[v.wcTemplate.value]||v.wcTemplate.value;
+  var deliveryText=deliveryType==="delivery"
+    ? "Delivery requested — "+(delivery===0?"free":"R75")
+    : "Collection in Edenvale — free";
+  var address=String(v.addr.value||"").trim();
+  return "Hello SWAPITOUT, I would like to "+template+".\n\n"
+    +"Order enquiry from the SWAPITOUT checkout.\n\n"
+    +"Cart:\n"+items+"\n\n"
+    +"Subtotal: "+rand(subtotal)+"\n"
+    +(discFor(subtotal)?"Discount: -"+rand(discFor(subtotal))+"\n":"")
+    +"Delivery: "+deliveryText+"\n"
+    +"Estimated total: "+rand(net+delivery)+"\n\n"
+    +"Name: "+String(v.nm.value||"").trim()+"\n"
+    +"WhatsApp: "+String(v.ph.value||"").trim()+"\n"
+    +(v.em.value.trim()?"Email: "+v.em.value.trim()+"\n":"")
+    +(address?"Address: "+address+"\n":"")
+    +"Payment preference: "+checkoutPaymentFor(f)
+    +(v.wcNote.value.trim()?"\nExtra note: "+v.wcNote.value.trim():"");
+}
+function updateCheckoutState(f){
+  var deliveryType=checkoutDeliveryFor(f), isDelivery=deliveryType==="delivery";
+  var subtotal=cartTotal(), net=cartNet(), delivery=isDelivery?DELIV(net):0;
+  var d=document.getElementById("checkoutDelivery"), dl=document.getElementById("checkoutDeliveryLabel"), total=document.getElementById("checkoutTotal");
+  if(dl) dl.textContent=isDelivery?"Delivery":"Collection";
+  if(d) d.textContent=delivery===0?"Free":rand(delivery);
+  if(total) total.textContent=rand(net+delivery);
+  var address=f.elements.addr, wrap=document.getElementById("checkoutAddressWrap");
+  if(address){
+    address.required=isDelivery;
+    address.setAttribute("aria-required",isDelivery?"true":"false");
+    if(!isDelivery){ address.classList.remove("bad"); address.removeAttribute("aria-invalid"); }
+  }
+  if(wrap) wrap.classList.toggle("is-hidden",!isDelivery);
+}
+function initWaCheckout(){
+  var f=document.getElementById("fcart"), preview=document.getElementById("waCheckoutPreview");
+  if(!f||!preview) return;
+  function update(){ updateCheckoutState(f); preview.textContent=waCheckoutMessageFor(f); }
+  f.addEventListener("input",update);
+  f.addEventListener("change",update);
+  update();
+}
+
 function waEnquiryForm(){
   var cats=CATS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>';}).join("");
   return '<section class="w wa-enquiry rv" id="waEnquiry">'
@@ -6025,7 +6105,7 @@ PAGES.cart = function(){
       + '<button class="lk" data-del="'+k+'">Remove</button></div></div>'
       + '<b>'+rand(line)+'</b></div>';
   });
-  var d=DELIV(total);
+  var d=DELIV(cartNet());
   return '<div class="w crumb"><a href="#home" data-page="home">Home</a> / Cart</div>'
    + '<section class="w two" style="padding-top:0"><div><h1 class="pt">Your cart</h1>'+rows
    + '<a href="#shop/all" data-page="shop" data-cat="all" style="font-size:13px;color:var(--r);font-weight:700;display:inline-block;margin-top:16px">← Continue shopping</a></div>'
@@ -6037,7 +6117,7 @@ PAGES.cart = function(){
    + '<div class="r tot"><span>Total</span><span>'+rand(cartNet()+d)+'</span></div>'
    + couponBox()
    + '<p style="font-size:12px;color:var(--mut);margin-bottom:14px">Every unit is tested and graded before it is listed.</p>'
-   + '<a class="btn" style="width:100%" href="#checkout" data-page="checkout">CHECKOUT</a>'
+   + '<a class="btn wa-drawer" style="width:100%" href="#checkout" data-page="checkout">CHECKOUT ON WHATSAPP</a>'
    + '<p class="note">Demo storefront — no payment is taken.</p></div></section>';
 };
 
@@ -6045,35 +6125,43 @@ PAGES.cart = function(){
 PAGES.checkout = function(){
   var ks=Object.keys(CART);
   if(!ks.length) return PAGES.cart();
-  var total=0;
-  var lines = ks.map(function(k){ var p=byCode(k); if(!p) return ''; total+=p.pr*CART[k];
-    return '<div class="r"><span>'+CART[k]+' × '+p.n.slice(0,30)+'</span><span>'+rand(p.pr*CART[k])+'</span></div>'; }).join("");
-  var d=DELIV(total);
+  var total=cartTotal();
+  var lines = ks.map(function(k){ var p=byCode(k); if(!p) return ''; return '<div class="r"><span>'+CART[k]+' × '+p.n.slice(0,30)+'</span><span>'+rand(p.pr*CART[k])+'</span></div>'; }).join("");
   return '<div class="w crumb"><a href="#cart" data-page="cart">Cart</a> / Checkout</div>'
-   + '<section class="w two" style="padding-top:0">'
-   + '<form class="fx" id="fcart"><h1 class="pt">Checkout</h1>'
-   + '<h4>Your details</h4>'
-   + '<div class="c2"><label>Full name<input name="nm" required placeholder="Thabo Mokoena"></label>'
-   + '<label>Phone<input name="ph" required placeholder="072 000 0000"></label></div>'
-   + '<label>Email<input name="em" type="email" required placeholder="you@email.co.za"></label>'
-   + '<h4>Delivery</h4>'
+   + '<section class="w two checkout-page" style="padding-top:0">'
+   + '<form class="fx" id="fcart" aria-describedby="checkoutHelp">'
+   + '<div class="checkout-intro"><span class="kick">WhatsApp checkout</span><h1 class="pt">Finish your order in WhatsApp</h1><p id="checkoutHelp">Choose a ready-made message, check the live order preview, and open a complete enquiry to SWAPITOUT. We will confirm stock, collection or delivery, and payment in the chat.</p></div>'
+   + '<h4>1. Your details</h4>'
+   + '<div class="c2"><label>Full name<input name="nm" autocomplete="name" maxlength="80" required placeholder="Thabo Mokoena"></label>'
+   + '<label>WhatsApp number<input name="ph" type="tel" autocomplete="tel" maxlength="30" required placeholder="079 274 8688"></label></div>'
+   + '<label>Email <span style="font-weight:400;color:var(--mut)">(optional)</span><input name="em" type="email" autocomplete="email" maxlength="120" placeholder="you@email.co.za"></label>'
+   + '<h4>2. Pick a preloaded WhatsApp template</h4>'
+   + '<label>Message template<select name="wcTemplate"><option value="confirm">Confirm this order and arrange collection</option><option value="delivery">Ask about delivery for this order</option><option value="reserve">Reserve this cart while I arrange payment</option><option value="trade">Trade in old tech against this order</option><option value="advice">Ask a question before ordering</option></select></label>'
+   + '<label>Extra note <span style="font-weight:400;color:var(--mut)">(optional)</span><textarea name="wcNote" rows="3" maxlength="400" placeholder="Preferred collection time, trade-in model, or a question for the shop…"></textarea></label>'
+   + '<h4>3. Collection or delivery</h4>'
    + '<label class="o on"><input type="radio" name="d" value="collect" checked> Collect in Edenvale — free</label>'
-   + '<label class="o"><input type="radio" name="d" value="collect" checked> Collect at Terrace Rd, Edenvale</label>'
-   + '<label>Delivery address (if delivering)<input name="addr" placeholder="Street, suburb, city, postal code"></label>'
-   + '<h4>Payment</h4>'
-   + '<label class="o on"><input type="radio" name="pay" value="enquire" checked> Pay in store (ask us)</label>'
+   + '<label class="o"><input type="radio" name="d" value="delivery"> Delivery to your address — R75 or free over R750</label>'
+   + '<label class="checkout-address is-hidden" id="checkoutAddressWrap">Delivery address<input name="addr" autocomplete="street-address" maxlength="180" placeholder="Street, suburb, city, postal code"></label>'
+   + '<h4>4. Payment conversation</h4>'
+   + '<label class="o on"><input type="radio" name="pay" value="enquire" checked> Ask about payment options</label>'
    + '<label class="o"><input type="radio" name="pay" value="card"> Card on collection</label>'
    + '<label class="o"><input type="radio" name="pay" value="cash"> Cash on collection</label>'
-   + '<label style="font-weight:500;color:var(--ink);margin-top:8px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="terms" required style="width:auto;margin-top:3px"><span style="font-size:12px;font-weight:400;color:var(--mut)">I have read the listing and the condition grade and confirm the details above are correct.</span></label>'
-   + '<button class="btn" type="submit" style="margin-top:6px">PLACE ORDER</button>'
-   + '<p class="note">Demo storefront — nothing will be charged.</p></form>'
+   + '<label style="font-weight:500;color:var(--ink);margin-top:8px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="terms" required style="width:auto;margin-top:3px"><span style="font-size:12px;font-weight:400;color:var(--mut)">I have checked the cart, prices and condition notes and want to review this preloaded message in WhatsApp.</span></label>'
+   + '<button class="wa-checkout-submit" type="submit">OPEN PRELOADED WHATSAPP</button>'
+   + '<p class="note">WhatsApp opens with the enquiry ready. Review it and press send — nothing is charged on this website.</p></form>'
+   + '<aside class="checkout-aside" aria-label="Checkout summary">'
    + '<div class="sm3"><h4>Order summary</h4>'+lines
    + (discFor(total)?'<div class="r" style="color:var(--g);font-weight:700"><span>Discount · '+COUPON+'</span><span>−'+rand(discFor(total))+'</span></div>':'')
-   + '<div class="r"><span>Delivery</span><span>'+(d===0?"Free":"R75")+'</span></div>'
-   + '<div class="r tot"><span>Total</span><span>'+rand(cartNet()+d)+'</span></div>'
+   + '<div class="r"><span id="checkoutDeliveryLabel">Collection</span><span id="checkoutDelivery">Free</span></div>'
+   + '<div class="r tot"><span>Total</span><span id="checkoutTotal">'+rand(cartNet())+'</span></div>'
    + couponBox()
    + '<p style="font-size:12px;color:var(--mut)">Every device is wiped, tested and boxed before it leaves the shop.</p></div>'
-   + '</section>';
+   + '<section class="wa-checkout" aria-labelledby="waCheckoutTitle">'
+   + '<div class="wa-checkout-head"><span class="wa-mark"><svg viewBox="0 0 24 24"><path d="M12 3.5a8.4 8.4 0 0 0-7.2 12.7L4 20.5l4.4-1.1A8.4 8.4 0 1 0 12 3.5z"/><path d="M9 8.6c.4 2.4 2 4 4.4 4.6"/></svg></span><div><span class="wa-kicker">Live preview</span><h3 id="waCheckoutTitle">Your WhatsApp message</h3></div></div>'
+   + '<p>Everything below is preloaded for <b>0792748688</b>. Change any choice on the left and the message updates instantly.</p>'
+   + '<div class="wa-checkout-preview"><span>READY TO REVIEW</span><pre id="waCheckoutPreview">Your cart and details will appear here.</pre></div>'
+   + '<p class="wa-checkout-note">The chat is the handoff — SWAPITOUT confirms availability and the final total with you.</p>'
+   + '</section></aside></section>';
 };
 
 /* ---------- ORDER DONE ---------- */
@@ -6287,16 +6375,23 @@ PAGES.nf = function(){
 /* =========================================================
    CART DRAWER
    ========================================================= */
+var DRAWER_RETURN_FOCUS=null;
 function drawerOpen(){
+  var drawer=document.getElementById("drawer"), close=document.getElementById("drawerClose");
+  if(document.activeElement && document.activeElement!==document.body) DRAWER_RETURN_FOCUS=document.activeElement;
   renderDrawer();
-  document.getElementById("drawer").classList.add("on");
+  drawer.classList.add("on"); drawer.setAttribute("aria-hidden","false");
   document.getElementById("drawerBg").classList.add("on");
   document.body.style.overflow="hidden";
+  if(close) close.focus({preventScroll:true});
 }
 function drawerClose(){
-  document.getElementById("drawer").classList.remove("on");
+  var drawer=document.getElementById("drawer");
+  drawer.classList.remove("on"); drawer.setAttribute("aria-hidden","true");
   document.getElementById("drawerBg").classList.remove("on");
   document.body.style.overflow="";
+  var back=DRAWER_RETURN_FOCUS; DRAWER_RETURN_FOCUS=null;
+  if(back && document.contains(back) && back.focus) back.focus({preventScroll:true});
 }
 function renderDrawer(){
   var body=document.getElementById("drawerBody"), foot=document.getElementById("drawerFoot");
@@ -6318,9 +6413,10 @@ function renderDrawer(){
       +'<button data-inc="'+k+'">+</button></div></div>'
       +'<b style="font-size:13px">'+rand(p.pr*CART[k])+'</b></div>';
   }).join("");
-  var d=DELIV(total);
-  foot.innerHTML='<div class="t"><span>Collection</span><span>'+rand(total)+'</span></div>'
-    +'<a class="btn" style="width:100%" href="#checkout" data-page="checkout">CHECKOUT</a>'
+  var net=cartNet(), d=DELIV(net);
+  foot.innerHTML='<div class="t"><span>Estimated collection total</span><span>'+rand(net)+'</span></div>'
+    +'<div style="font-size:11px;color:var(--mut);margin:-4px 0 10px">Delivery: '+(d===0?'free over R750':'R75')+' · collection is free</div>'
+    +'<a class="btn wa-drawer" style="width:100%" href="#checkout" data-page="checkout">CHECKOUT ON WHATSAPP</a>'
     +'<a href="#cart" data-page="cart" style="text-align:center;font-size:12px;color:var(--mut)">View full cart</a>';
 }
 
@@ -6562,7 +6658,7 @@ function render(animate){
   if(r.page==="compare"){ safe("compare",bindCompareControls); }
   if(r.page==="product"){ safe("tabs",initTabs); safe("pdp",initPDP);
                           safe("recent",function(){trackRecent(r.arg);}); }
-  if(r.page==="checkout"){ safe("radios",initRadios); }
+  if(r.page==="checkout"){ safe("checkout",initCheckout); }
 
   /* these belong to doRender, so they must close it, not sit outside it */
   markNav(r.page);
@@ -6969,16 +7065,25 @@ function initTabs(){
    ========================================================= */
 function initRadios(){
   var labels=document.querySelectorAll("label.o");
+  function paint(l){
+    if(!l) return;
+    var input=l.querySelector("input");
+    if(!input) return;
+    var group=document.querySelectorAll('label.o input[name="'+input.name+'"]');
+    for(var k=0;k<group.length;k++) group[k].closest("label").classList.toggle("on",group[k].checked);
+  }
   for(var i=0;i<labels.length;i++){
-    labels[i].onclick=(function(l){
-      return function(){
-        var name=l.querySelector("input").name;
-        var group=document.querySelectorAll('label.o input[name="'+name+'"]');
-        for(var k=0;k<group.length;k++) group[k].closest("label").classList.remove("on");
-        l.classList.add("on");
-      };
+    (function(l){
+      var input=l.querySelector("input");
+      l.addEventListener("click",function(){ if(input) input.checked=true; paint(l); });
+      if(input) input.addEventListener("change",function(){ paint(l); });
+      paint(l);
     })(labels[i]);
   }
+}
+function initCheckout(){
+  initRadios();
+  initWaCheckout();
 }
 
 
@@ -7141,6 +7246,7 @@ document.addEventListener("click", function(e){
 
   if(t.hasAttribute("data-page")){
     e.preventDefault();
+    if(t.closest("#drawer")) drawerClose();
     var page=t.getAttribute("data-page");
     var cat=t.getAttribute("data-cat");
     var cd=t.getAttribute("data-code");
@@ -7305,18 +7411,13 @@ document.addEventListener("submit", function(e){
 
   if(f.id==="fcart"){
     e.preventDefault();
+    var chosen=f.querySelector('input[name="d"]:checked');
+    if(!chosen){ toast("Choose collection or delivery"); return; }
     var bad=valid(f);
-    if(!f.elements.terms.checked){ toast("Please confirm you have read the listing"); f.elements.terms.focus(); return; }
-    if(bad){ bad.focus(); toast("Please fill in the highlighted field"); return; }
-    LAST={
-      name:f.elements.nm.value.split(" ")[0],
-      n:"SWP-"+Math.floor(100000+Math.random()*899999),
-      c:cartCount(), t:cartNet()+DELIV(cartNet()), disc:discFor(cartTotal()), code:COUPON,
-      d:f.elements.d.value
-    };
-    lsSet("swap_last",LAST);
-    CART={}; COUPON=null; lsSet("swap_coupon",null); saveCart();
-    go("done");
+    if(bad){ bad.focus(); toast("Please complete the highlighted field"); return; }
+    var message=waCheckoutMessageFor(f);
+    if(window.open) window.open(whatsAppUrl(message),"_blank","noopener");
+    toast("WhatsApp is ready — review and send the enquiry","✓");
     return;
   }
 });
